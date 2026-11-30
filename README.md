@@ -51,6 +51,7 @@ openssl ts -reply -in data/hashes/probes/2026-10-20.sha256.tsr -text
 | `candidates.json` | The grades, the candidate models, their accepted precision tags, and which is the reference |
 | `affiliations.json` | The register of provider groups: providers that resell one source or share an owner count as one. Each group with its public evidence and the day it applies from |
 | `gpu_sources.json` | The GPU clouds whose GPU-hour prices are read for the derived series, and why each may be read. Never an input to the assessment |
+| `gpu_specs.json` | The GPU specification table for the derived series: memory, memory bandwidth, dense FP8 and FP4 throughput and power for six GPUs, each figure from its maker's own page with the date it was read. `python3 scripts/gpuspecs.py --report` shows it, and how many of each GPU one copy of the reference needs. A ceiling, not what a GPU achieves; never an input to the assessment |
 | `market_sources.json` | The market data read each day from OpenRouter's Data API (tokens by model, by app, by task and by length of request; the cost of an agent session; benchmark scores), why each dataset is read, and the licence it is read under. Never an input to the assessment |
 | `METHODOLOGY.md` | How the number is produced, step by step. Version 1.0 |
 | `IOSCO.md` | How Hunterson stands against each of the IOSCO principles for price reporting agencies |

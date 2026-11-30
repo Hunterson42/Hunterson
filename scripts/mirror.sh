@@ -19,7 +19,7 @@ set -euo pipefail
 SRC="$1"
 DST="$2"
 
-FILES=(README.md LICENSE.md LICENSE-APACHE-2.0.txt NOTICE LICENCE-DATA.md METHODOLOGY.md IOSCO.md CONFLICTS.md CONTINUITY.md candidates.json panel.json prompt.txt affiliations.json gpu_sources.json market_sources.json .gitignore data/track.md)
+FILES=(README.md LICENSE.md LICENSE-APACHE-2.0.txt NOTICE LICENCE-DATA.md METHODOLOGY.md IOSCO.md CONFLICTS.md CONTINUITY.md candidates.json panel.json prompt.txt affiliations.json gpu_sources.json gpu_specs.json market_sources.json .gitignore data/track.md)
 DIRS=(notes scripts tests docs data/rank data/site)
 
 for f in "${FILES[@]}"; do
