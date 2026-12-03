@@ -2,7 +2,7 @@
 
 Working record for choosing and monitoring the reference checkpoint for each grade. Kept in the repository so that every selection decision has a dated, public trail. Nothing here is published; the methodology is the published document.
 
-Last updated: 13 November 2026.
+Last updated: 2 December 2026.
 
 ---
 
@@ -704,6 +704,25 @@ During a period the incoming checkpoint is shown in the leading challenger's pla
 
 **Declared 24 November 2026.** DeepSeek V4.1-Flash-1017 completed its run on the census of 24 November, with 19 qualifying providers to the reference's 14. It led on every census day from 5 November, with no tie, by one provider on the first day and two or more on each day after. The change is declared in `candidates.json`: the period runs 30 assessment days from Wednesday 25 November 2026 to Thursday 7 January 2027, leaving out 25 December and 1 January, and V4.1-Flash-1017 is the reference from Friday 8 January 2027. It stays pinned at commit `1bae0e1`. Its later commit `08c8657`, of 10 November, adds the chat template as a file of its own without changing the format, and the input measured on every provider is unchanged, so under Rule 5 it is not a new version. The census of 24 November was taken at 00:04 UTC by the backup run on GitHub, which had started late, not at 06:15 UTC by the server; the listing the probe read at 05:12 UTC that day gave the same counts, 19 and 14.
 
+### 1.22 Two models placed, 2 December 2026
+
+Rule 1.7 (D3), and section 4.6 of the methodology, require every model seen in the census with five or more providers at one declared precision to be placed in a grade, or recorded as not relevant, within ten working days. Two models reached that count in November. Both are placed in Standard by active parameters under rule 1.1. As in rule 1.20, the precision, parameters and commit hash of each were read from its own repository, on 2 December, so neither placement is provisional:
+
+| Model | Active | Grade | Accepted tags | Qualifying, 2 Dec | Eligible under rule 1.8 |
+|---|---|---|---|---|---|
+| Nemotron 3.5 Super VL, `nvidia/nemotron-3.5-super-vl` | 12B | Standard | bf16 | 1 | yes |
+| gpt-oss-20b, `openai/gpt-oss-20b` | 3.6B | Standard | mxfp4, fp4 | 5 | no, thinking mandatory |
+
+**The deadlines.** Nemotron 3.5 Super VL first had five providers at one declared precision, nvfp4, on the census of 20 November, so it was due to be placed by Friday 4 December; it fell to four on 1 December, which does not lift the deadline. gpt-oss-20b first had five, at fp4, on 24 November, due by Tuesday 8 December. Both are placed together.
+
+**Nemotron's accepted tag is bf16, not nvfp4.** The venue names NVIDIA's BF16 repository as the model, and that repository's `config.json` sets bfloat16 with no `quantization_config`, so under section 5 of the methodology its native precision is bf16. NVIDIA also publishes an NVFP4 repository, which its card describes as the quantised release, made by quantisation-aware distillation from the BF16 model, and which Hugging Face records as a quantised derivative of it. Its weights are therefore not the BF16 checkpoint's weights stored another way but a separate checkpoint, with its own repository and hash, so providers tagged nvfp4 or fp4 serve a different product, as section 4.5 treats new weights. Rule 1.3, which settles which provider tags name a format the maker published, does not decide this case: it assumes one checkpoint. The provisional fp8 tags of GLM-5.1 and GLM-5 (sections 4.4 and 4.5) rest on the maker's FP8 releases being described as native; they are to be read the same way, from each repository's `config.json` and card, before either model is probed.
+
+**Neither choice can change the Standard result.** Had the NVFP4 release counted, Nemotron would have had at most nine qualifying providers on any census day, from 20 November; at bf16 it has never had more than two. On every census day since 15 October the reference has had at least 13, and 1017 at least 17 since 5 November. Its thinking can be switched off, on the listing and on its model card, so it is eligible under rule 1.8 and becomes a challenger the tracker watches.
+
+**gpt-oss-20b is never a reference,** like gpt-oss-120b (section 3.3): thinking is mandatory on the listing, and its model card offers reasoning levels low, medium and high, with no setting that switches it off. Its native precision is mxfp4, from `config.json`, the only compressed format OpenAI publishes for it, so providers tagged fp4 count under rule 1.3. Five qualifying providers, on 2 December, is the most it has had on any census day since 11 September. It is placed so that the list stays complete.
+
+**Nothing assessed changes.** Placing a model adds it to the tracker's table and takes it off the watchlist. Neither is probed, and no assessment or published figure changes.
+
 ---
 
 ## 2. Daily tracking
@@ -1029,6 +1048,31 @@ Placed 6 November 2026 (rule 1.20).
 - Licence: MiniMax Community License, custom; free for non-commercial use, with conditions on commercial use. Read before relying on it
 - **Not eligible as a reference:** thinking is mandatory on the listing, and the model card offers effort levels from low to max with no off setting (rule 1.8)
 - Census 6 Nov: 12 providers, 13 endpoints. Providers: unknown 5, fp4 3, fp8 3, fp16 1. **Qualifying: 3**
+
+### 3.11 nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16
+
+Placed 2 December 2026 (rule 1.22).
+
+- OpenRouter id: `nvidia/nemotron-3.5-super-vl`, created 15 October 2026, canonical slug ending `-20261015`. Hugging Face: `nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16`, created 12 October and released 15 October
+- Commit hash: `fb0ee0bc6b3f70342afd8d84cb80dbadbaa8a1fe` (last changed 22 October; read 2 December)
+- Parameters: 120B total, 12B active (model card); about 124.5B in the weight files, with the vision encoder. 22 of 512 routed experts per token; interleaved Mamba-2, mixture-of-experts and attention layers, with a C-RADIO vision encoder. **Standard,** 60 per cent below the boundary
+- Takes text, images and video, and writes text; 1M tokens of context on the listing
+- **Native precision: bf16.** `config.json` sets dtype bfloat16 and has no quantization_config. NVIDIA's NVFP4 repository, `nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4` (commit `ae13683`), is a quantised release distilled from this one, with weights of its own; providers tagged nvfp4 or fp4 serve that, not this checkpoint (rule 1.22). **Accepted tag: bf16**
+- Licence: OpenMDW 1.1, as the repository states. Read before relying on it
+- **Eligible under rule 1.8:** thinking optional on the listing, and switched off on the model card by `enable_thinking: false`
+- Census 2 Dec: 11 providers, 11 endpoints; by tag nvfp4 4, fp4 4, unknown 2, bf16 1. **Qualifying: 1**
+
+### 3.12 openai/gpt-oss-20b
+
+Placed 2 December 2026 (rule 1.22).
+
+- OpenRouter id: `openai/gpt-oss-20b`, listed since the first census on 11 September. Hugging Face: `openai/gpt-oss-20b`
+- Commit hash: `6cee5e81ee83917806bbde320786a8fb61efebee` (last changed 26 August 2025; read 2 December 2026)
+- Parameters: 21B total, 3.6B active (model card); 24 layers, 32 experts with 4 per token. **Standard**
+- **Native precision: mxfp4,** from `config.json`: quant_method mxfp4, with attention, the router, the embeddings and the output head left unquantised, as gpt-oss-120b. **Accepted tags: mxfp4, fp4,** under rule 1.3
+- Licence: Apache 2.0
+- **Not eligible as a reference:** thinking is mandatory on the listing, and the model card offers reasoning levels low, medium and high with no off setting (rule 1.8)
+- Census 2 Dec: 9 providers, 11 endpoints; by tag fp4 5, unknown 3, bf16 2, fp8 1. **Qualifying: 5,** the most on any census day; first five on 24 November
 
 ---
 
