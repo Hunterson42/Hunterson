@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom"><id>https://hunterson.org/</id><title>Hunterson Standard Inference, Europe</title><subtitle>The daily price, in US dollars per million tokens.</subtitle><link href="https://hunterson.org/"/><link rel="self" href="https://hunterson.org/feed.xml"/><updated>2026-12-07T14:36:52Z</updated><author><name>Malcolm Hunter</name></author><rights>Free to use with credit. See https://hunterson.org/licence/</rights>
+<feed xmlns="http://www.w3.org/2005/Atom"><id>https://hunterson.org/</id><title>Hunterson Standard Inference, Europe</title><subtitle>The daily price, in US dollars per million tokens.</subtitle><link href="https://hunterson.org/"/><link rel="self" href="https://hunterson.org/feed.xml"/><updated>2026-12-08T14:37:02Z</updated><author><name>Malcolm Hunter</name></author><rights>Free to use with credit. See https://hunterson.org/licence/</rights>
+<entry><id>https://hunterson.org/standard/2026-12-08/</id><title>8 December 2026: input $0.2213, output $0.9012 per million tokens</title><link href="https://hunterson.org/standard/2026-12-08/"/><updated>2026-12-08T14:37:02Z</updated><summary>Hunterson Standard Inference, Europe
+8 December 2026
+
+Per million tokens:
+DeepSeek V4.1-Flash: input $0.2213, output $0.9012
+DeepSeek V4.1-Flash-1017: input $0.1483, output $0.6684
+Ratio 0.7417. Day 10 of 30 side by side.</summary></entry>
 <entry><id>https://hunterson.org/standard/2026-12-07/</id><title>7 December 2026: input $0.2213, output $0.9012 per million tokens</title><link href="https://hunterson.org/standard/2026-12-07/"/><updated>2026-12-07T14:36:52Z</updated><summary>Hunterson Standard Inference, Europe
 7 December 2026
 
