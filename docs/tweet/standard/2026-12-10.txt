@@ -1,0 +1,9 @@
+Hunterson Standard Inference, Europe
+10 December 2026
+
+Per million tokens:
+DeepSeek V4.1-Flash: input $0.2195, output $0.8994
+DeepSeek V4.1-Flash-1017: input $0.1299, output $0.6041
+Ratio 0.6717. Day 12 of 30 side by side.
+
+https://hunterson.org/standard/2026-12-10/
