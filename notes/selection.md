@@ -2,7 +2,7 @@
 
 Working record for choosing and monitoring the reference checkpoint for each grade. Kept in the repository so that every selection decision has a dated, public trail. Nothing here is published; the methodology is the published document.
 
-Last updated: 2 December 2026.
+Last updated: 11 December 2026.
 
 ---
 
@@ -722,6 +722,32 @@ Rule 1.7 (D3), and section 4.6 of the methodology, require every model seen in t
 **gpt-oss-20b is never a reference,** like gpt-oss-120b (section 3.3): thinking is mandatory on the listing, and its model card offers reasoning levels low, medium and high, with no setting that switches it off. Its native precision is mxfp4, from `config.json`, the only compressed format OpenAI publishes for it, so providers tagged fp4 count under rule 1.3. Five qualifying providers, on 2 December, is the most it has had on any census day since 11 September. It is placed so that the list stays complete.
 
 **Nothing assessed changes.** Placing a model adds it to the tracker's table and takes it off the watchlist. Neither is probed, and no assessment or published figure changes.
+
+### 1.23 Families of checkpoints, 11 December 2026
+
+Decided on 11 December 2026 and announced the same day as methodology 1.1 (`notes/methodology-1.1.md`), to take effect on Monday 11 January 2027 if adopted after comment. Until then nothing assessed or published changes. How the rule is applied:
+
+- **Membership.** The same lab; an identical architecture in `config.json`; an identical tokenizer, `tokenizer.json` and `tokenizer_config.json`; the same published precision; released by the lab as an update; and the lab's own list price for the new checkpoint equal to its price for the family's newest member on the day before the new one was first listed. The lab's price is read from its own endpoint on the venue, or failing that from its own published API price list. A lab with no price of its own cannot form a family. A checkpoint that fails any test is a new model, and a challenger under section 4.5 as now.
+- **What is bought.** For each provider, the newest member it lists at an accepted precision in the listing the probe reads for the window. There is no fallback to an older member when the newest fails a test: the provider is excluded that day.
+- **Reliability.** Counted for each provider across the family: a window counts if the provider completed requests on the member it was bought on that day.
+- **Same input.** Each member against the median of its own panel, since a change to how prompts are formatted can shift input counts.
+- **Counting.** A provider counts once, whichever members it sells. Rule 10 applies as now.
+- **Retirement.** An older member stops counting once a newer one has led it on qualifying providers for 20 census days in a row, or at once if the lab's prices for the two part. Providers that sell only the retired member then drop out.
+- **Publishing.** The page names the family, gives the number of contributors bought on each member, and shows the member each contributor was bought on in the providers' table.
+- **Between families.** Section 4.5's stickiness, parallel period and conversion ratio govern only changes between families. The stale-reference note compares the family with the leading eligible model outside it.
+
+**The DeepSeek V4.1-Flash family**, named on the site "DeepSeek V4.1-Flash, newest checkpoint each provider sells":
+
+| Member | Venue name | Released | Pinned commit |
+|---|---|---|---|
+| DeepSeek V4.1-Flash | `deepseek/deepseek-v4.1-flash` | 10 September 2026 | `5254448103b6254fc646dacbca1cbbf20e9216c1` (section 3.4) |
+| DeepSeek V4.1-Flash-1017 | `deepseek/deepseek-v4.1-flash-1017` | 17 October 2026 | `1bae0e1088993b9b82de08f59de5be5a34e42170` (section 3.5) |
+
+1017 passed every test on 9 November 2026, read at the pinned commits. `config.json`, `model.safetensors.index.json`, `tokenizer.json` and `tokenizer_config.json` are the same files in both repositories. Both are published at fp8. The 48 weight files all differ, so 1017 is a new checkpoint. DeepSeek's own price for both is $0.30 input and $1.20 output per million tokens, on the same schedule of lower prices at weekends and some hours. DeepSeek released it as an update. The one difference: V4.1-Flash's repository carries a `chat_template.jinja`, added on 1 October, and 1017's does not at its pinned commit. Both carry the same `encoding` folder, DeepSeek's own code for formatting prompts, and the input counts agree: medians of 7,618 and 7,615 tokens on 9 November, the three tokens being the checkpoint's name in the request's first line. On the census of 10 December, DeepSeek's own listing on the venue was for 1017 alone, at $0.30 and $1.20.
+
+**V4.1-Flash retires at once.** 1017 led it on qualifying providers on every census day from 5 November, and completed 20 on 24 November (rule 1.21), so V4.1-Flash stops counting the day the rule takes effect, and the family is 1017 alone on 11 January.
+
+**The backtest** in the announcement was worked out with the assessor's own tests, unchanged, on every window from 27 October to 10 December 2026. It reproduces exactly the ten figures for 27 October to 9 November in the setting-out of 9 November. It is to be kept as a regression test with the code that applies the rule.
 
 ---
 
