@@ -37,7 +37,7 @@ import urllib.request
 
 API = "https://api.x.com/2"
 KEYS = ("X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_TOKEN_SECRET")
-WAITS = [30] * 40                  # up to twenty minutes for the mirror and GitHub Pages
+WAITS = [30] * 80                  # up to forty minutes for the mirror and GitHub Pages (twenty to 11 December 2026)
 NOTICE_DAYS = 7
 UA = "hunterson-post/1.0 (+https://hunterson.org/)"
 

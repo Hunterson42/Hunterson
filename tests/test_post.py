@@ -15,6 +15,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import post  # noqa: E402
 
+SAVED_WAITS = list(post.WAITS)          # the real waits, before any test replaces them
+
 KEYS = ("xvz1evFS4wEEPTGEFPHBog", "kAcSOqF21Fu85e7zjz7ZN2U4ZRhfV3WpwPAoE3Z7kBw",
         "370773112-GmHxMAgYyLbNEtIKZeRNFsMKPR9EyMZeS9weJAEb", "LswwdoUaIvS8ltyTt5jkRh4J50vUPVVHtR2YPi5kE")
 
@@ -128,6 +130,12 @@ class LaunchDocumentTests(unittest.TestCase):
         self.assertRegex(launch, r"^\d{4}-\d{2}-\d{2}$")
         self.assertLess(dt.date.fromisoformat(launch).weekday(), 5)
 
+
+
+class WaitTests(unittest.TestCase):
+    def test_waits_forty_minutes_for_the_page(self):
+        # From 11 December 2026: the mirror can take twice its usual time when FreeTSA is down.
+        self.assertGreaterEqual(sum(SAVED_WAITS), 40 * 60)
 
 if __name__ == "__main__":
     unittest.main()

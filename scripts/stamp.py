@@ -37,8 +37,18 @@ day of their records.
 A request to FreeTSA that fails, or whose reply does not verify, is tried once
 more in the same run after a pause of 20 seconds, since FreeTSA has twice
 refused the third of three requests made in a row (16 and 18 November 2026).
-A service that still fails is reported, and tried again on the next run. Run
-inside GitHub Actions, each report is also left on the run as a warning, which
+A service that still fails is reported, and tried again on the next run.
+
+If both tries fail, FreeTSA is not asked for any other missing proof in that
+run; they are counted as failed, reported in one line, and asked for again on
+the next run (added 11 December 2026). From 8 December FreeTSA answered every
+request with a server error, and asking for each missing proof in turn, with
+its pause, lengthened every mirror run by about 20 seconds a proof. The mirror
+publishes only after this step, so on 10 December the day's page reached the
+site after the post had stopped waiting for it. When a reply does not verify,
+the report gives openssl's own message and version, so the cause can be seen.
+
+Run inside GitHub Actions, each report is also left on the run as a warning, which
 can be read through GitHub's API, so the reason for a failure can be seen. The
 script never exits with an error because of a service, so the mirror always
 publishes.
@@ -208,14 +218,31 @@ def ensure_certs(public_root, private_root, counts):
     return certs
 
 
+_openssl_version = []
+
+
+def openssl_version():
+    """openssl's own version line, read once a run."""
+    if not _openssl_version:
+        try:
+            _openssl_version.append(run(["openssl", "version"], 30).stdout.strip() or "openssl version unknown")
+        except (OSError, subprocess.TimeoutExpired):
+            _openssl_version.append("openssl version unknown")
+    return _openssl_version[0]
+
+
 def verify_tsr(fingerprint, reply, certs):
+    """(True, "") if the reply verifies; otherwise (False, openssl's own message, shortened)."""
     try:
         r = run(["openssl", "ts", "-verify", "-data", fingerprint, "-in", reply,
                  "-CAfile", os.path.join(certs, "cacert.pem"),
                  "-untrusted", os.path.join(certs, "tsa.crt")], 60)
-    except (OSError, subprocess.TimeoutExpired):
-        return False
-    return r.returncode == 0 and "Verification: OK" in r.stdout
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return False, str(e) or e.__class__.__name__
+    if r.returncode == 0 and "Verification: OK" in r.stdout:
+        return True, ""
+    said = " ".join((r.stdout + " " + r.stderr).split())
+    return False, said[:240] or f"exit code {r.returncode}"
 
 
 def request_tsr(fingerprint, query, reply, certs):
@@ -227,12 +254,14 @@ def request_tsr(fingerprint, query, reply, certs):
             f.write(post_query(body))
     except Exception as e:      # any network failure
         return str(e) or e.__class__.__name__
-    if not verify_tsr(fingerprint, reply, certs):
-        return "the reply did not verify, so it was not written"
+    ok, said = verify_tsr(fingerprint, reply, certs)
+    if not ok:
+        return f"the reply did not verify, so it was not written (openssl: {said}; {openssl_version()})"
     return None
 
 
 def sign_tsr(fingerprint, certs, counts):
+    """"signed"; "unanswered" if FreeTSA failed both tries; "local" if openssl could not make the query."""
     name = os.path.basename(fingerprint)
     with tempfile.TemporaryDirectory() as tmp:
         query = os.path.join(tmp, "q.tsq")
@@ -245,7 +274,7 @@ def sign_tsr(fingerprint, certs, counts):
         except Exception as e:      # openssl failed: try again next run
             counts["failed"] += 1
             counts["notes"].append(f"RFC 3161, {name}: {e}")
-            return
+            return "local"
         reasons = []
         for attempt in range(TSA_ATTEMPTS):
             if attempt:
@@ -257,13 +286,14 @@ def sign_tsr(fingerprint, certs, counts):
         else:                       # every try failed: try again next run
             counts["failed"] += 1
             counts["notes"].append(f"RFC 3161, {name}: " + "; then, after a pause, ".join(reasons))
-            return
+            return "unanswered"
         if reasons:
             counts["retried"] += 1
             counts["notes"].append(f"RFC 3161, {name}: signed on the second try; the first failed: {reasons[0]}")
         with open(reply, "rb") as f:
             write_atomic(fingerprint + ".tsr", f.read())
         counts["signed"] += 1
+        return "signed"
 
 
 # The run --------------------------------------------------------------------
@@ -280,7 +310,8 @@ def mark_start(public_root, now):
 
 
 def stamp_all(public_root, private_root=None, now=None):
-    counts = {"stamped": 0, "signed": 0, "retried": 0, "completed": 0, "pending": 0, "failed": 0, "notes": []}
+    counts = {"stamped": 0, "signed": 0, "retried": 0, "completed": 0, "pending": 0, "failed": 0,
+              "skipped": 0, "notes": []}
     files = fingerprints(public_root)
 
     if ots_available():
@@ -295,8 +326,17 @@ def stamp_all(public_root, private_root=None, now=None):
     if missing:
         certs = ensure_certs(public_root, private_root, counts)
         if certs:
-            for f in missing:
-                sign_tsr(f, certs, counts)
+            for i, f in enumerate(missing):
+                if sign_tsr(f, certs, counts) == "unanswered":
+                    rest = len(missing) - i - 1
+                    if rest:            # FreeTSA failed twice: ask again next run, not now
+                        counts["failed"] += rest
+                        counts["skipped"] += rest
+                        counts["notes"].append(
+                            f"RFC 3161: FreeTSA failed both tries on {os.path.basename(f)}, so the other "
+                            f"{rest} missing proof{'s were' if rest > 1 else ' was'} not asked for in this run; "
+                            "the next run asks again")
+                    break
         else:
             counts["failed"] += len(missing)
 
@@ -305,7 +345,8 @@ def stamp_all(public_root, private_root=None, now=None):
 
     print(f"Timestamps: {counts['stamped']} stamped with OpenTimestamps, {counts['signed']} signed under "
           f"RFC 3161 ({counts['retried']} on a second try), {counts['completed']} completed in Bitcoin, "
-          f"{counts['pending']} still pending, {counts['failed']} failed and to be tried again.")
+          f"{counts['pending']} still pending, {counts['failed']} failed and to be tried again"
+          f" ({counts['skipped']} of them not asked for, FreeTSA having failed).")
     in_actions = os.environ.get("GITHUB_ACTIONS") == "true"
     for note in counts["notes"]:
         print("NOTE: " + note)

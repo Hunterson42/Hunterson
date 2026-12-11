@@ -195,10 +195,51 @@ class StampTests(unittest.TestCase):
     def test_a_reply_that_does_not_verify_is_not_written(self):
         stamp.post_query = local_tsa(os.path.join(self.keys, "other"))
         c = self.run_quietly()
-        self.assertEqual((c["signed"], c["failed"]), (0, 2))
+        self.assertEqual((c["signed"], c["failed"], c["skipped"]), (0, 2, 1))
         self.assertFalse(os.path.exists(self.fp_census + ".tsr"))
-        self.assertEqual(self.pauses, [stamp.TSA_RETRY_PAUSE] * 2)     # each tried twice
-        self.assertIn("did not verify, so it was not written; then, after a pause, the reply did not verify", c["notes"][-1])
+        self.assertFalse(os.path.exists(self.fp_assess + ".tsr"))
+        self.assertEqual(self.pauses, [stamp.TSA_RETRY_PAUSE])          # the first tried twice, the other not asked
+        failure = [n for n in c["notes"] if n.startswith("RFC 3161, ")][0]
+        self.assertIn("did not verify, so it was not written (openssl: ", failure)
+        self.assertIn("; then, after a pause, the reply did not verify", failure)
+
+    def test_a_reply_that_does_not_verify_gives_openssls_reason_and_version(self):
+        stamp.post_query = local_tsa(os.path.join(self.keys, "other"))
+        c = self.run_quietly()
+        failure = [n for n in c["notes"] if n.startswith("RFC 3161, ")][0]
+        self.assertIn("Verification: FAILED", failure)
+        version = subprocess.run(["openssl", "version"], capture_output=True, text=True).stdout.strip()
+        self.assertIn(version, failure)
+
+    def test_freetsa_down_is_asked_once_a_run_not_once_a_proof(self):
+        """FreeTSA as seen from 8 December 2026: a server error for every request."""
+        asked = []
+
+        def down(body):
+            asked.append(1)
+            raise OSError("HTTP Error 500: Internal Server Error")
+        stamp.post_query = down
+        third = os.path.join(self.pub, "data/hashes/probes/2026-10-27.sha256")
+        write(third, "cc  data/probes/2026-10-27/manifest.json\n")
+        c = self.run_quietly()
+        self.assertEqual((c["signed"], c["failed"], c["skipped"]), (0, 3, 2))
+        self.assertEqual((len(asked), self.pauses), (2, [stamp.TSA_RETRY_PAUSE]))   # one proof, two tries, one pause
+        rfc = [n for n in c["notes"] if n.startswith("RFC 3161")]
+        self.assertEqual(len(rfc), 2)                                   # the failure, and one line for the rest
+        self.assertIn("HTTP Error 500", rfc[0])
+        self.assertIn("the other 2 missing proofs were not asked for in this run", rfc[1])
+        self.assertEqual(c["stamped"], 3)                               # OpenTimestamps unaffected
+        stamp.post_query = local_tsa(os.path.join(self.keys, "good"))   # FreeTSA back: every proof made
+        c = self.run_quietly()
+        self.assertEqual((c["signed"], c["failed"], c["skipped"]), (3, 0, 0))
+        for fp in (self.fp_census, self.fp_assess, third):
+            self.assertTrue(os.path.exists(fp + ".tsr"))
+
+    def test_a_proof_signed_on_the_second_try_does_not_stop_the_rest(self):
+        n = self.refuse({1})                     # the first fingerprint's first try, as on 16 November
+        c = self.run_quietly()
+        self.assertEqual((c["signed"], c["retried"], c["failed"], c["skipped"]), (2, 1, 0, 0))
+        self.assertEqual(n[0], 3)
 
     def refuse(self, which):
         """FreeTSA as seen on 16 and 18 November: answers, except on the requests numbered in `which`."""
@@ -243,8 +284,9 @@ class StampTests(unittest.TestCase):
         out.seek(0)
         lines = out.read().splitlines()
         warnings = [l for l in lines if l.startswith("::warning title=Timestamps::")]
-        self.assertEqual(len(warnings), 1)
+        self.assertEqual(len(warnings), 2)                              # the failure, and the proof not asked for
         self.assertIn("HTTP Error 429", warnings[0])
+        self.assertIn("the other 1 missing proof was not asked for", warnings[1])
         self.assertFalse(any("\n" in w[1:] for w in warnings))
 
     def test_without_certificates_nothing_is_signed_and_nothing_breaks(self):
