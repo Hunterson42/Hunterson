@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "date": "2026-12-12",
+ "date": "2026-12-13",
  "models_with_endpoints": 403,
  "models_with_five_plus_providers": 46,
  "rows": [
@@ -17,7 +17,7 @@
    },
    "output_usd_per_m": {
     "low": 0.1,
-    "median": 0.6786,
+    "median": 0.698,
     "high": 4.8
    }
   },
@@ -41,10 +41,10 @@
   {
    "rank": 3,
    "model": "z-ai/glm-5.3-flash",
-   "providers": 32,
-   "endpoints": 44,
+   "providers": 33,
+   "endpoints": 45,
    "quantisation": {
-    "fp4": 14,
+    "fp4": 15,
     "unknown": 14,
     "nvfp4": 8,
     "fp8": 8
@@ -223,7 +223,7 @@
     "unknown": 3
    },
    "output_usd_per_m": {
-    "low": 2.385,
+    "low": 1.9875,
     "median": 3.0,
     "high": 3.3
    }
@@ -252,9 +252,9 @@
    "endpoints": 14,
    "quantisation": {
     "fp8": 8,
-    "fp4": 2,
-    "bf16": 2,
+    "fp4": 3,
     "int4": 1,
+    "bf16": 1,
     "unknown": 1
    },
    "output_usd_per_m": {
@@ -265,22 +265,6 @@
   },
   {
    "rank": 16,
-   "model": "z-ai/glm-5.4",
-   "providers": 12,
-   "endpoints": 13,
-   "quantisation": {
-    "unknown": 9,
-    "fp8": 3,
-    "nvfp4": 1
-   },
-   "output_usd_per_m": {
-    "low": 4.0,
-    "median": 4.4,
-    "high": 4.84
-   }
-  },
-  {
-   "rank": 17,
    "model": "minimax/minimax-m3.1-flash",
    "providers": 11,
    "endpoints": 12,
@@ -291,9 +275,25 @@
     "fp8": 1
    },
    "output_usd_per_m": {
-    "low": 0.12,
+    "low": 0.28,
     "median": 0.6,
     "high": 0.6
+   }
+  },
+  {
+   "rank": 17,
+   "model": "z-ai/glm-5.4",
+   "providers": 11,
+   "endpoints": 12,
+   "quantisation": {
+    "unknown": 8,
+    "fp8": 3,
+    "nvfp4": 1
+   },
+   "output_usd_per_m": {
+    "low": 4.0,
+    "median": 4.4,
+    "high": 4.84
    }
   },
   {
@@ -357,7 +357,7 @@
     "unknown": 1
    },
    "output_usd_per_m": {
-    "low": 0.1047,
+    "low": 0.0577,
     "median": 0.215,
     "high": 0.56
    }
@@ -391,7 +391,7 @@
     "unknown": 1
    },
    "output_usd_per_m": {
-    "low": 0.5374,
+    "low": 0.4157,
     "median": 2.34,
     "high": 3.9
    }
@@ -422,8 +422,8 @@
     "fp4": 1
    },
    "output_usd_per_m": {
-    "low": 0.383,
-    "median": 0.89,
+    "low": 0.404,
+    "median": 0.9,
     "high": 1.8
    }
   },
@@ -454,7 +454,7 @@
     "unknown": 1
    },
    "output_usd_per_m": {
-    "low": 0.0625,
+    "low": 0.057,
     "median": 0.15,
     "high": 0.25
    }
