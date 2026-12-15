@@ -20,7 +20,24 @@ _DAYS = sorted(glob.glob(os.path.join(ROOT, "data", "census", "*")))
 if not _DAYS:
     print("These tests need the raw census, which is kept in the private repository. Skipped.")
     sys.exit(0)
-CENSUS = _DAYS[-1]
+# The latest census day on which the panel's test provider still lists the
+# reference. Novita left the venue on 3 December 2026, and several tests here
+# buy from it; pinning to a day it was listed keeps them testing the code, not
+# the venue's latest listing.
+_PANEL = json.load(open(os.path.join(ROOT, "panel.json")))
+_LISTING = _PANEL["probe"][0].replace("/", "__") + ".json"
+
+
+def _lists_test_provider(day):
+    try:
+        with open(os.path.join(day, "endpoints", _LISTING)) as f:
+            body = json.load(f).get("data") or {}
+    except (OSError, ValueError):
+        return False
+    return any(e.get("provider_name") == _PANEL.get("test_provider") for e in body.get("endpoints") or [])
+
+
+CENSUS = next((d for d in reversed(_DAYS) if _lists_test_provider(d)), _DAYS[-1])
 
 
 def load(path):

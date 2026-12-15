@@ -610,8 +610,13 @@ def try_venue_switch(panel, candidates, names, prompt_body, day, timeout, read_t
         accepted = accepted_precisions(candidates, checkpoint)
         listing = fetch_listing(checkpoint)
         if listing.get("response") is None:
-            print(f"No listing for {checkpoint} today ({listing.get('error')}).")
-            return 2
+            if checkpoints:
+                print(f"No listing for {checkpoint} today ({listing.get('error')}).")
+                return 2
+            # A probed checkpoint that is not listed today is left out, as the window
+            # leaves it out, so the others can still be tried.
+            print(f"No listing for {checkpoint} today ({listing.get('error')}); left out.")
+            continue
         targets += all_venue_endpoints(listing, accepted)
     if names:
         known = {t["provider"] for t in targets}

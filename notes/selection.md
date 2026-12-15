@@ -2,7 +2,7 @@
 
 Working record for choosing and monitoring the reference checkpoint for each grade. Kept in the repository so that every selection decision has a dated, public trail. Nothing here is published; the methodology is the published document.
 
-Last updated: 11 December 2026.
+Last updated: 15 December 2026.
 
 ---
 
@@ -749,6 +749,32 @@ Decided on 11 December 2026 and announced the same day as methodology 1.1 (`note
 
 **The backtest** in the announcement was worked out with the assessor's own tests, unchanged, on every window from 27 October to 10 December 2026. It reproduces exactly the ten figures for 27 October to 9 November in the setting-out of 9 November. It is to be kept as a regression test with the code that applies the rule.
 
+### 1.24 Three models placed, 15 December 2026
+
+Rule 1.7 (D3), and section 4.6 of the methodology, require every model seen in the census with five or more providers at one declared precision to be placed in a grade, or recorded as not relevant, within ten working days. Three models are placed, by active parameters under rule 1.1. As in rules 1.20 and 1.22, the precision, parameters and commit hash of each were read from its own repository, on 15 December:
+
+| Model | Active | Grade | Accepted tags | Qualifying, 15 Dec | Eligible under rule 1.8 |
+|---|---|---|---|---|---|
+| DeepSeek V4.1-Flash-1214, `deepseek/deepseek-v4.1-flash-1214` | 16B, as 1017 | Standard | fp8 | 11 | yes |
+| Qwen4-35B-A3B, `qwen/qwen4-35b-a3b` | 3B | Standard | bf16, fp8 | 7 | yes |
+| Amazon Ergo, `amazon/ergo-1.0` | 55B | Heavy | mxfp4, mxfp8, bf16 | 9 | no, thinking mandatory |
+
+**The deadlines.** Amazon Ergo first had five providers at one declared precision, mxfp4, on the census of 5 December, so it was due to be placed by Friday 18 December. Qwen4-35B-A3B first had five, at fp8, on 8 December, due by Tuesday 22 December. DeepSeek V4.1-Flash-1214 was listed on the venue at 12:23 UTC on 14 December and had eleven at fp8 on its first census day, 15 December, due by Wednesday 30 December, counting the assessment days. All three are placed together.
+
+**DeepSeek V4.1-Flash-1214 is a new checkpoint of the reference's model, and is added to the probe.** Its `config.json`, `tokenizer.json` and `tokenizer_config.json` are the same files as 1017's, its weights the same size, and all 48 weight files differ, so it is a new checkpoint, as 1017 was of V4.1-Flash. DeepSeek describes it as an upgraded release building on V4.1-Flash and 1017, and lists it on the venue on the same price schedule as 1017 the day before it was listed. It is added to the probe as a fourth checkpoint, as 1017 was on its release day (section 3.5), so that its shadow windows build up: it is assessed each window and its file published with the others, but it publishes no figure, and the pages, the card and the post are unchanged while the parallel period runs. It reads as a member of the DeepSeek V4.1-Flash family under rule 1.23, which takes effect on 11 January 2027 if methodology 1.1 is adopted; the code that applies the rule comes in its own pull request.
+
+**Its lead counts from today.** On 15 December it had eleven qualifying providers to the reference's nine, so the tracker counts it leading, day 1 of 20. If it leads on every census day, its twentieth is Sunday 3 January 2027, inside the parallel period that ends on 7 January. What a run completed during a parallel period starts is open item 14.
+
+**Qwen4-35B-A3B counts at bf16 and fp8.** The venue names Qwen's own repository, whose `config.json` has no quantization_config and whose weights are bfloat16, so its native precision is bf16. Qwen also publishes `Qwen/Qwen4-35B-A3B-FP8`, which its card describes as the post-trained model's weights quantised to fp8 in blocks of 128 by 128, with the BF16 repository as its base. Those are the same weights stored another way, not weights of their own as NVIDIA's distilled NVFP4 release was (rule 1.22), so the maker publishes the checkpoint in two formats and, under rule 1.3, the exact tags bf16 and fp8 both count. Its thinking can be switched off, so it is eligible and a challenger the tracker watches. With seven qualifying providers it cannot change the Standard result now: the reference had nine on 15 December and 1017 eighteen.
+
+**Amazon Ergo counts at mxfp4, mxfp8 and bf16.** The venue names `Amazon-FMR/Ergo`, the MXFP4 release, whose `config.json` gives quant_method mxfp4. Amazon publishes the same model as MXFP8 and BF16 too, both of its quantised releases naming the BF16 repository as their base, so under rule 1.3 only the exact tags count, and the three providers tagged bare fp4 do not. It is Heavy by size, and Amazon's card says it always reasons, so it is never a reference (rule 1.8).
+
+**Nothing published changes.** Placing a model adds it to the tracker's table and takes it off the watchlist. 1214's shadow assessments are published as files from its first window, as 0731's and 1017's were; no figure, page, card or post changes.
+
+### 1.25 Kimi K3.1 Pro the Frontier reference, 15 December 2026
+
+Kimi K3.1 Pro led Kimi K3 on qualifying providers on every census day from 24 November, and completed 20 on the census of 13 December, so under rule 1.6 it is Frontier's reference from that day. Frontier is not published (D58), so there is no parallel period and no conversion ratio: the flag in `candidates.json` moves to it with this record, and the tracker measures Frontier's challengers against it from the next census. Thinking switches off on it through the venue, as the switch test of 9 November showed on 14 of 16 endpoints. It stays pinned at commit `d9e99b0` (section 5.3), with accepted tags mxfp4 and fp4. Kimi K3 stays a candidate. Nothing probed, assessed or published changes, but for the census page, which names each grade's reference.
+
 ---
 
 ## 2. Daily tracking
@@ -1100,6 +1126,35 @@ Placed 2 December 2026 (rule 1.22).
 - **Not eligible as a reference:** thinking is mandatory on the listing, and the model card offers reasoning levels low, medium and high with no off setting (rule 1.8)
 - Census 2 Dec: 9 providers, 11 endpoints; by tag fp4 5, unknown 3, bf16 2, fp8 1. **Qualifying: 5,** the most on any census day; first five on 24 November
 
+### 3.13 deepseek-ai/DeepSeek-V4.1-Flash-1214
+
+Placed 15 December 2026 (rule 1.24), and added to the probe as a fourth checkpoint.
+
+- OpenRouter id: `deepseek/deepseek-v4.1-flash-1214`, listed at 12:23 UTC on 14 December; first census day 15 December. The venue describes it as DeepSeek's December 14 update for coding agents and computer use. Hugging Face: `deepseek-ai/DeepSeek-V4.1-Flash-1214`, repository created 12 December, last modified 15:00 UTC on 14 December
+- Commit hash: `1589ebaad349c28fa53ee02584ff0b48c1728522`, the head on 15 December, read through the Hugging Face API. Confirm by hand from Files and versions before it is used as a reference identifier
+- Described by DeepSeek as "an upgraded release building on DeepSeek-V4.1-Flash and DeepSeek-V4.1-Flash-1017"
+- Parameters: 763,205,315,794 in the weight files, the same total as V4.1-Flash and 1017; 8B active during prefill and 16B during decode, as theirs. **Standard**
+- Architecture: `config.json` is the same file as 1017's, `deepseek_v41`. `tokenizer.json` and `tokenizer_config.json` are the same files too. All 48 weight files differ from 1017's, so it is a new checkpoint
+- **Native precision: fp8 with fp4 experts,** the same `quantization_config` as 1017's. **Accepted tag: fp8, provisional,** on the same reasoning as the reference (3.4)
+- Prompt encoding: its `encoding/` folder and `chat_template.jinja` differ from 1017's, in how tool results, content blocks and image placeholders are written, with a guard on the spans of special tokens that the code says leaves the prompt text unchanged. The test piece is a single plain message, so its input count should match 1017's; the shadow windows show whether it does
+- Licence: MIT
+- **Eligible under rule 1.8:** thinking optional on the listing, with "none" among the efforts
+- DeepSeek's own listing on the venue: $0.30 input and $1.20 output per million on weekdays from 01:00 to 04:00 and 06:00 to 10:00 UTC, $0.15 and $0.60 at other hours and at weekends, the same schedule as its listing for 1017 on 13 December. On 15 December DeepSeek no longer listed 1017 itself
+- Census 15 Dec: 22 providers, 28 endpoints; by tag unknown 13, fp8 12, fp4 2, mxfp4 1. **Qualifying: 11,** against the reference's 9 and 1017's 18. Featherless listed it in place of V4.1-Flash and 1017 that day
+
+### 3.14 Qwen/Qwen4-35B-A3B
+
+Placed 15 December 2026 (rule 1.24).
+
+- OpenRouter id: `qwen/qwen4-35b-a3b`, created 4 December 2026. Hugging Face: `Qwen/Qwen4-35B-A3B`, created 3 December, last modified 8 December
+- Commit hash: `c93e56b88723044caa5fb44d752795e41f7a0cc8` (read 15 December). The FP8 release, `Qwen/Qwen4-35B-A3B-FP8`: `96ea0a8503cae69ab63ba4710bce595e50d2998e`
+- Parameters: 35B with 3B activated, plus a 20B n-gram embedding and 2B for multi-token prediction (model card); 56.8B in the weight files. **Standard** on any reading: even with the whole n-gram table counted as active, 23B
+- Architecture: `qwen4_moe`, 40 layers, hidden 2048, 256 experts with 8 per token, with a vision encoder; 1M tokens of context
+- **Native precision: bf16.** `config.json` has no quantization_config and the weights are BF16. Qwen's FP8 release is the same weights quantised in blocks of 128 by 128 (rule 1.24). **Accepted tags: bf16, fp8,** under rule 1.3
+- Licence: Apache 2.0
+- **Eligible under rule 1.8:** thinking optional on the listing, with "none" among the efforts; the model card switches it off with `reasoning_effort="off"` or `enable_thinking=False`
+- Census 15 Dec: 12 providers, 14 endpoints; by tag fp8 8, fp4 3, int4 1, bf16 1, unknown 1. **Qualifying: 7;** first five at fp8 on 8 December
+
 ---
 
 ## 4. Heavy grade candidates
@@ -1217,6 +1272,18 @@ Placed 26 October 2026 (rule 1.18).
 - Thinking configurable, off by default
 - Census 26 Oct: 12 providers, 15 endpoints. fp4 5, unknown 3, fp8 3, bf16 2. **Qualifying: 2**
 
+### 4.10 Amazon-FMR/Ergo
+
+Placed 15 December 2026 (rule 1.24).
+
+- OpenRouter id: `amazon/ergo-1.0`, created 1 December 2026. Hugging Face: `Amazon-FMR/Ergo`, the MXFP4 release, created 23 November, last modified 4 December; released 1 December
+- Commit hash: `6c3135eb42c8ef2ae46eb693e1a503f57432ff26` (read 15 December). The MXFP8 release, `Amazon-FMR/Ergo-mxfp8`: `b6194d88041d5270a533cafe46c3855cdc378edb`; the BF16 release, `Amazon-FMR/Ergo-bf16`: `173c7520f36aca27fd694aeb5835c42b1a182827`
+- Parameters: 1.1T total, 55B active (model card); 256 routed experts with 8 per token and 1 shared, 64 layers, hidden 8192; 1M tokens of context; text only. **Heavy**
+- **Native precision: mxfp4,** from `config.json` (quant_method mxfp4), with MXFP8 and BF16 releases of the same model, both quantised releases naming the BF16 repository as their base. **Accepted tags: mxfp4, mxfp8, bf16;** bare fp4 does not count, since the maker publishes more than one format (rule 1.3)
+- Licence: Amazon Ergo Open-Weights License. Read before relying on it
+- **Not eligible as a reference:** thinking is mandatory on the listing, and the model card says Ergo always reasons (rule 1.8)
+- Census 15 Dec: 14 providers, 17 endpoints; by tag mxfp4 11, fp4 3, unknown 3. **Qualifying: 9;** first five at mxfp4 on 5 December
+
 ---
 
 ## 5. Frontier grade, under observation
@@ -1261,6 +1328,7 @@ Placed 6 November 2026 (rule 1.20).
 - Licence: Kimi K3.1-Pro License, word for word K3's apart from the name
 - Thinking: not mandatory on the listing, with "none" among the efforts; the model card gives effort "low", "high" or "max" only (rule 1.20, open item 12)
 - Census 6 Nov: 16 providers, 23 endpoints. Providers: fp4 5, mxfp4 5, unknown 4, bf16 1, fp8 1. **Qualifying: 10,** against K3's 11; 8 on 5 November
+- **Frontier's reference from the census of 13 December 2026** (rule 1.25), having led Kimi K3 on every census day from 24 November; 14 qualifying providers against K3's 10 on 15 December
 ---
 
 ## 6. Closed models, for the premium series only
@@ -1321,6 +1389,9 @@ The ambiguity of bare `fp4` is a live problem for gpt-oss, whose native format i
 13. Kimi K3's repository has changed since its recorded hash `c5d1dd4`,
     including `encoding_k3.py` on 20 August. Read the change before Frontier is
     probed, and re-pin if the chat template changed (rule 1.20)
+14. Before 3 January 2027: what a run that DeepSeek V4.1-Flash-1214 completes
+    during the parallel period starts, given that rule 1.23 would make it a
+    member of the reference's family from 11 January (rule 1.24)
 
 ---
 
