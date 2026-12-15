@@ -21,6 +21,11 @@ place and no job can be stopped by another's failure, or by GitHub's.
     python3 scripts/runner.py market    a reading of OpenRouter's market data
                                         by hand, pushed (D38). The census job
                                         takes one a day itself, last of all
+    python3 scripts/runner.py key       the key alarm by hand (D55): the OpenRouter
+                                        key's spending limit, and the credit
+                                        balance where a management key is set,
+                                        sent to the key alarm. The census job
+                                        runs it each morning itself, last of all
     python3 scripts/runner.py market-backfill
                                         once only: the market data history the
                                         Data API still serves, from 1 January
@@ -58,11 +63,16 @@ What it guarantees.
   a day after the census and its GPU reading, into data/market/DATE-HHMM/,
   and pushed separately, on the same terms: it never changes the census job's
   exit code.
+- Then the key alarm (scripts/alarms.py, decision D55): the key's spending
+  limit is read and the key alarm pinged, or failed with the reason when less
+  than a week's spend is left. It writes nothing to the repository, and never
+  changes the census job's exit code.
 
 Files on the server, under /root unless RUNNER_HOME says otherwise:
 
-    keys.env              API keys and the census alarm address, one NAME=value
-                          a line. Never in the repository
+    keys.env              API keys and the alarm addresses, one NAME=value a
+                          line: HEALTHCHECK_CENSUS, and HEALTHCHECK_KEY for the
+                          key alarm. Never in the repository
     logs/runner-YYYY-MM.log   everything every job did, with times in UTC
     state/random-hour.json    today's random hour; private to the server
     runner.lock           the git lock
@@ -232,14 +242,17 @@ def commit_push(paths, message, wait=900):
         return commit_push_locked(paths, message)
 
 
-def ping(url, what):
+def ping(url, what, body=None):
+    """Pings a healthchecks.io alarm. With a body, the report is sent with it (a POST),
+    and healthchecks.io shows it in its email. The address is never logged."""
     if not url:
         log(f"no {what} address in keys.env; no ping")
         return False
     err = "no reply"
+    data = body.encode("utf-8")[:10000] if body else None
     for attempt in range(3):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "hunterson-runner/1.0"})
+            req = urllib.request.Request(url, data=data, headers={"User-Agent": "hunterson-runner/1.0"})
             with urllib.request.urlopen(req, timeout=15) as resp:
                 resp.read()
             log(f"{what} pinged")
@@ -321,10 +334,40 @@ def market_after(keys):
         log(f"market data FAILED: {type(e).__name__}: {e}")
 
 
+def job_key(keys):
+    """The key alarm (D55): reads the key's limit, pings the alarm with the result."""
+    env = dict(os.environ)
+    env.update(keys)
+    try:
+        r = subprocess.run([PY, "scripts/alarms.py", "key"], cwd=REPO, env=env, capture_output=True,
+                           text=True, errors="replace", timeout=STEP_LIMIT)
+        code, report = r.returncode, (r.stdout.strip() or r.stderr.strip()[-500:])
+    except (subprocess.TimeoutExpired, OSError) as e:
+        code, report = 1, f"ALARM: the key check did not run: {type(e).__name__}"
+    for line in report.splitlines():
+        log(f"  {line}")
+    url = keys.get("HEALTHCHECK_KEY")
+    if code == 0:
+        ping(url, "key alarm")
+    else:
+        ping(url.rstrip("/") + "/fail" if url else url, "key alarm (failed)", body=report)
+    return 0 if code == 0 else 1
+
+
+def key_after(keys):
+    """Runs the key alarm after the census's other work. Never raises, and never
+    changes the census job's exit code."""
+    try:
+        job_key(keys)
+    except Exception as e:
+        log(f"key alarm FAILED: {type(e).__name__}: {e}")
+
+
 def job_census(keys):
     code = census_only(keys)
     gpu_after(keys, "morning")
     market_after(keys)
+    key_after(keys)
     return code
 
 
@@ -491,9 +534,9 @@ def job_check(keys):
                            capture_output=True, text=True).stdout.strip()
     print(f"Commits here not yet pushed: {ahead or '?'}; commits in Hunterson-raw not yet here: {behind or '?'}")
     print(f"Keys file: {KEYS} " + ("found" if os.path.exists(KEYS) else "NOT FOUND"))
-    for name in ("OPENROUTER_API_KEY", "HEALTHCHECK_CENSUS"):
+    for name in ("OPENROUTER_API_KEY", "HEALTHCHECK_CENSUS", "HEALTHCHECK_KEY"):
         print(f"  {name}: " + ("set" if keys.get(name) else "NOT SET"))
-    others = sorted(k for k in keys if k not in ("OPENROUTER_API_KEY", "HEALTHCHECK_CENSUS"))
+    others = sorted(k for k in keys if k not in ("OPENROUTER_API_KEY", "HEALTHCHECK_CENSUS", "HEALTHCHECK_KEY"))
     if others:
         print("  also set: " + ", ".join(others))
     try:
@@ -532,7 +575,7 @@ def job_check(keys):
     return 0
 
 
-JOBS = {"census": job_census, "window": job_window, "weekend": job_weekend,
+JOBS = {"census": job_census, "window": job_window, "weekend": job_weekend, "key": job_key,
         "random": job_random, "gpu": job_gpu, "market": job_market,
         "market-backfill": job_market_backfill, "check": job_check}
 

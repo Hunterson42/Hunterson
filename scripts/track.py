@@ -11,6 +11,13 @@ picked up retrospectively.
 Providers in one group in affiliations.json count once, on the days the group
 applies (Rule 10, decision D29). A group never applies before its "from" day,
 so recording one changes no day already counted.
+
+Families of checkpoints (methodology 1.1, scripts/family.py) get a section of
+their own: the members that count, the leads between them that retire an older
+member, and any member already retired. From the day a family's rule takes
+effect, when the grade's reference is a member, stickiness is measured against
+the family, counting each provider once whichever members it sells, and its
+members are not challengers.
 """
 import json
 import os
@@ -18,6 +25,7 @@ import glob
 import datetime
 
 import affiliations
+import family as families_mod
 
 CONFIG = "candidates.json"
 OUT = os.path.join("data", "track.md")
@@ -79,6 +87,8 @@ def thinking_mandatory(day):
 
 
 cfg = load_config()
+FAMILIES = families_mod.load(cfg)
+CENSUS = families_mod.Census(".", GROUPS)
 days = sorted(os.path.basename(p) for p in glob.glob(os.path.join("data", "census", "*"))
               if os.path.isdir(p))
 if not days:
@@ -152,13 +162,28 @@ for grade, entries in cfg["grades"].items():
     lines.append("")
 
     ref = next((e for e in entries if e.get("reference")), None)
-    if ref:
+    fam = families_mod.of_checkpoint(FAMILIES, ref["openrouter_id"]) if ref else None
+    if fam and not families_mod.in_force(fam, days[-1]):
+        fam = None
+    if ref and fam:
+        # From the day the family's rule takes effect: the family's qualifying providers, each counted
+        # once, over the members that count that day.
+        ref_series = {}
+        for d in days:
+            sets = [CENSUS.qualifying(d, m["checkpoint"], m["accepted"]) for m in families_mod.counting(fam, CENSUS, d)]
+            sets = [x for x in sets if x is not None]
+            ref_series[d] = (len(set().union(*sets)) if sets else None, None)
+        lines += [f"### Stickiness against {fam['name']}", ""]
+        for e in entries:
+            if e["openrouter_id"] in families_mod.member_ids(fam):
+                stickiness[(grade, e["openrouter_id"])] = ("family member", 0)
+    elif ref:
         ref_series = series[(grade, ref["openrouter_id"])]
         lines += [f"### Stickiness against {ref['openrouter_id']}", ""]
         if mandatory.get(ref["openrouter_id"]):
             lines += [f"- **WARNING**: the reference {ref['openrouter_id']} has mandatory thinking and is not eligible under rule 1.8", ""]
         for e in entries:
-            if e.get("reference"):
+            if e.get("reference") or (fam and e["openrouter_id"] in families_mod.member_ids(fam)):
                 continue
             streak = 0
             for d in reversed(days):
@@ -178,6 +203,45 @@ for grade, entries in cfg["grades"].items():
             stickiness[(grade, e["openrouter_id"])] = (state.replace("**", ""), streak)
             lines.append(f"- {e['openrouter_id']}: {state}")
         lines.append("")
+
+# Families (methodology 1.1).
+fam_site = []
+if FAMILIES:
+    lines += ["## Families", "",
+              "Each provider is bought on the newest member it sells, once the family's rule is in force. An older",
+              f"member stops counting once a newer one leads it on qualifying providers for {STICKINESS_DAYS} census days",
+              "in a row, or at once if the lab's own prices for the two differ.", ""]
+for fam in FAMILIES:
+    now = families_mod.counting(fam, CENSUS, days[-1])
+    gone = families_mod.retirements(fam, CENSUS)
+    state = "in force" if families_mod.in_force(fam, days[-1]) else f"in force from {fam['start'].isoformat()}"
+    lines += [f"### {fam['name']} ({state})", "",
+              "- Counting on " + days[-1] + ": " + ", ".join(m["name"] for m in now)]
+    for m in fam["members"]:
+        if m["checkpoint"] in gone:
+            lines.append(f"- {m['name']}: no longer counting from {gone[m['checkpoint']][0]}; {gone[m['checkpoint']][1]}")
+    leads = []
+    for i, old in enumerate(now[:-1]):
+        for new in now[i + 1:]:
+            streak = 0
+            for d in reversed(days):
+                a = CENSUS.qualifying(d, new["checkpoint"], new["accepted"])
+                b = CENSUS.qualifying(d, old["checkpoint"], old["accepted"])
+                if a is None or b is None or len(a) <= len(b):
+                    break
+                streak += 1
+            a = CENSUS.qualifying(days[-1], new["checkpoint"], new["accepted"])
+            b = CENSUS.qualifying(days[-1], old["checkpoint"], old["accepted"])
+            text = (f"leading {streak} of {STICKINESS_DAYS} consecutive days" if streak else "not leading")
+            lines.append(f"- {new['name']} against {old['name']}: {text}, "
+                         f"{len(a) if a is not None else '-'} to {len(b) if b is not None else '-'} today")
+            leads.append({"newer": new["checkpoint"], "older": old["checkpoint"], "streak": streak})
+    lines.append("")
+    fam_site.append({"id": fam["id"], "name": fam["name"], "from": fam["start"].isoformat(),
+                     "in_force": families_mod.in_force(fam, days[-1]),
+                     "counting": [m["checkpoint"] for m in now],
+                     "retired": [{"checkpoint": k, "from": v[0], "why": v[1]} for k, v in gone.items()],
+                     "leads": leads})
 
 # Watchlist.
 lines += ["## Watchlist", "",
@@ -230,6 +294,7 @@ site = {
     "stickiness_days": STICKINESS_DAYS,
     "grades": [],
     "watchlist": [{"id": mid, "providers": n, "precision": prec} for n, mid, prec in found[:25]],
+    "families": fam_site,
 }
 for grade, entries in cfg["grades"].items():
     ref = next((e for e in entries if e.get("reference")), None)

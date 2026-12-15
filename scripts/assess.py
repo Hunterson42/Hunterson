@@ -57,6 +57,20 @@ From the next assessment day the incoming checkpoint is the reference, and its
 first file as the reference carries "rollover": {"kind": "switch", "from": ...,
 "ratio": ...}, the average output ratio, with the input and blended ones.
 
+Families of checkpoints (methodology 1.1, rule 1.23, scripts/family.py) are
+declared in candidates.json under "families", each with the day the rule takes
+effect. From that day, when a grade's reference is a member, the family is the
+reference, in a file of its own, data/assessments/DATE/FAMILY-SLUG.json, and
+each member's own file is written as a shadow. For the family, each provider
+is bought on the newest member that counts that day and that it lists at an
+accepted precision in the window's listing; a provider whose newest member
+fails a test is excluded, never tested again on an older one. Reliability is
+counted across the family: a window counts if the provider completed requests
+on the member it was bought on that day. Same input is judged against the
+median of each member's own panel. A provider counts once, whichever members
+it sells, and Rule 10 applies as for a single checkpoint. Each provider's
+entry names its member, and the file gives the number bought on each.
+
 Writes one file per probed checkpoint per window, data/assessments/DATE/SLUG.json,
 in the form launch/sample.py sets out (roadmap Appendix D.5). A file is written
 once and never changed. These files are published from the launch date, each
@@ -67,10 +81,12 @@ Usage:
     python3 scripts/assess.py
         assess every window up to today that has no assessment yet. A window
         earlier than today with no finished probe is recorded as missed.
-    python3 scripts/assess.py --report DAY_OR_FOLDER [--ignore-reliability] [--first-token SECONDS]
+    python3 scripts/assess.py --report DAY_OR_FOLDER [--ignore-reliability] [--first-token SECONDS] [--family]
         print what the rules give for one window (YYYY-MM-DD), or for any probe
         folder such as an off-window reading, and write nothing. Off-window
         folders are never windows, so reliability is not applied to them.
+        A family is shown from the day its rule takes effect, or on any day
+        with --family.
 
 Uses only the Python standard library.
 """
@@ -83,6 +99,7 @@ from decimal import Decimal, ROUND_HALF_UP
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import affiliations  # noqa: E402
+import family as families_mod  # noqa: E402
 import service_tiers  # noqa: E402
 
 FROZEN_PROMPT_SHA256 = "140afc12e0c154fd2cb843197da5d3bc673c9e1cea6e0585236b2f41a2a8b24a"   # Rule 9
@@ -465,8 +482,10 @@ def test_provider(cp, provider, recs, ctx):
 
 # One checkpoint on one day ------------------------------------------------
 
-def assess_checkpoint(cp, info, win, day, ctx_base, groups, ignore_reliability=False):
-    s = ctx_base["settings"]
+def listing_of(cp, info, win, ctx_base):
+    """The providers listed for cp in the window's listing at an accepted precision, on a tier
+    that is observed, each with its cheapest such endpoint's tag and prices; and those listed
+    only on a tier that is not observed (D34)."""
     listing = win.listing(cp) or {}
     endpoints = (((listing.get("response") or {}).get("data") or {}).get("endpoints")) or []
     accepted = listing.get("accepted_precisions") or info["accepted"]
@@ -485,8 +504,22 @@ def assess_checkpoint(cp, info, win, day, ctx_base, groups, ignore_reliability=F
         if name not in listed_tags or (price is not None and price < dec(listed_prices[name].get("completion") or 9)):
             listed_tags[name] = ep.get("tag")
             listed_prices[name] = ep.get("pricing") or {}
-    tier_only = {k: v for k, v in tier_only.items() if k not in listed_tags}
-    venue = {k[2]: v for k, v in win.records.items() if k[0] == cp and k[1] == "openrouter"}
+    return listed_tags, listed_prices, {k: v for k, v in tier_only.items() if k not in listed_tags}
+
+
+def venue_records(win, cp):
+    return {k[2]: v for k, v in win.records.items() if k[0] == cp and k[1] == "openrouter"}
+
+
+def panel_input_median(venue):
+    return median([median([r["usage"]["prompt_tokens"] for r in recs if completed(r)])
+                   for recs in venue.values() if any(completed(r) for r in recs)])
+
+
+def assess_checkpoint(cp, info, win, day, ctx_base, groups, ignore_reliability=False):
+    s = ctx_base["settings"]
+    listed_tags, listed_prices, tier_only = listing_of(cp, info, win, ctx_base)
+    venue = venue_records(win, cp)
     panel = sorted(set(listed_tags) | set(venue) | set(tier_only), key=str.lower)
 
     previous = None
@@ -494,11 +527,8 @@ def assess_checkpoint(cp, info, win, day, ctx_base, groups, ignore_reliability=F
         previous = [window_for(ctx_base["root"], w).completed_providers(cp)
                     for w in previous_windows(ctx_base["window_day"], ctx_base["first"], s["reliability_windows"])]
 
-    per_provider_tokens = [median([r["usage"]["prompt_tokens"] for r in recs if completed(r)])
-                           for recs in venue.values() if any(completed(r) for r in recs)]
     ctx = dict(ctx_base, listed_tags=listed_tags, listed_prices=listed_prices, tier_only=tier_only,
-               previous=previous,
-               input_median=median(per_provider_tokens))
+               previous=previous, input_median=panel_input_median(venue))
 
     results = []
     for prov in panel:
@@ -506,7 +536,11 @@ def assess_checkpoint(cp, info, win, day, ctx_base, groups, ignore_reliability=F
         failed = next((c for c in checks if not c[1]), None)
         results.append({"provider": prov, "checks": checks, "measured": measured,
                         "reason": failed[2] if failed else None})
+    return priced(results, len(panel), s, groups, day)
 
+
+def priced(results, panel_size, s, groups, day):
+    """Rule 10, the price and each provider's entry, from the tested providers."""
     # Rule 10: one observation per group, the member with the lowest output price paid.
     mapping = affiliations.group_of(groups, day.isoformat() if hasattr(day, "isoformat") else day)
     passing = [r for r in results if r["reason"] is None]
@@ -547,6 +581,9 @@ def assess_checkpoint(cp, info, win, day, ctx_base, groups, ignore_reliability=F
         if paid:
             m["paid_output"], m["paid_input"] = q4(paid["output"] * MILLION), q4(paid["input"] * MILLION)
         entry = {"provider": r["provider"]}
+        if r.get("member"):
+            entry["member"] = r["member_name"]
+            entry["member_checkpoint"] = r["member"]
         if r["reason"] is None:
             entry.update({"result": "contributor", "in_mean": in_mean[r["provider"]] if price else None,
                           "output": m["paid_output"], "input": m["paid_input"]})
@@ -555,8 +592,88 @@ def assess_checkpoint(cp, info, win, day, ctx_base, groups, ignore_reliability=F
         entry["measured"] = m
         entry["tests"] = {name: ok for name, ok, _ in r["checks"]}
         providers.append(entry)
-    return {"panel": len(panel), "contributors": n, "price": price, "undiscounted": undiscounted,
+    return {"panel": panel_size, "contributors": n, "price": price, "undiscounted": undiscounted,
             "providers": providers, "results": results}
+
+
+# A family on one day (methodology 1.1, rule 1.23) ---------------------------
+
+def family_assignment(members, win, ctx_base, info):
+    """({provider: member checkpoint}, {provider: (member checkpoint, tier)}): the newest counting member
+    each provider lists at an accepted precision on an observed tier, among those probed in the window;
+    and, for providers with no such listing, the newest member they list only on a tier not observed."""
+    probed = set((win.manifest or {}).get("probe") or [])
+    bought, tier_only = {}, {}
+    for m in members:                                  # oldest first, so a newer member wins
+        cp = m["checkpoint"]
+        if cp not in probed or cp not in info:
+            continue
+        tags, _, only = listing_of(cp, info[cp], win, ctx_base)
+        for p in tags:
+            bought[p] = cp
+        for p, tier in only.items():
+            tier_only[p] = (cp, tier)
+    return bought, {p: v for p, v in tier_only.items() if p not in bought}
+
+
+def family_previous(fam, census, root, panel, day, first, s, info):
+    """Reliability across the family: for each of the previous windows, the providers that completed
+    requests on the member they were bought on that day."""
+    out = []
+    for w in previous_windows(day, first, s["reliability_windows"]):
+        win = window_for(root, w)
+        if win.problem:
+            out.append(set())
+            continue
+        members = families_mod.counting(fam, census, w)
+        bought, _ = family_assignment(members, win, context(root, panel, w, win, first), info)
+        done = set()
+        for cp in set(bought.values()):
+            done |= {p for p in win.completed_providers(cp) if bought.get(p) == cp}
+        out.append(done)
+    return out
+
+
+def assess_family(fam, census, win, day, ctx_base, groups, info, panel, ignore_reliability=False):
+    s = ctx_base["settings"]
+    members = families_mod.counting(fam, census, day)
+    bought, tier_only = family_assignment(members, win, ctx_base, info)
+    previous = None
+    if not ignore_reliability and ctx_base.get("window_day"):
+        previous = family_previous(fam, census, ctx_base["root"], panel, ctx_base["window_day"],
+                                   ctx_base["first"], s, info)
+    results = []
+    for m in members:
+        cp = m["checkpoint"]
+        mine = sorted([p for p, c in bought.items() if c == cp] + [p for p, (c, _) in tier_only.items() if c == cp],
+                      key=str.lower)
+        if not mine:
+            continue
+        tags, prices, only = listing_of(cp, info[cp], win, ctx_base)
+        venue = venue_records(win, cp)
+        ctx = dict(ctx_base, listed_tags=tags, listed_prices=prices, tier_only=only, previous=previous,
+                   input_median=panel_input_median(venue))
+        for p in mine:
+            checks, measured = test_provider(cp, p, venue.get(p, []), ctx)
+            failed = next((c for c in checks if not c[1]), None)
+            results.append({"provider": p, "checks": checks, "measured": measured, "member": cp,
+                            "member_name": info[cp]["name"], "reason": failed[2] if failed else None})
+    results.sort(key=lambda r: r["provider"].lower())
+    out = priced(results, len(results), s, groups, day)
+    gone = families_mod.retirements(fam, census)
+    counted = {m["checkpoint"] for m in members}
+    out["family"] = {
+        "id": fam["id"], "name": fam["name"], "short_name": fam.get("short_name") or fam["name"],
+        "members": [{"checkpoint": m["checkpoint"], "name": m["name"], "commit": m.get("commit"),
+                     "bought": sum(1 for r in results if r["member"] == m["checkpoint"]),
+                     "contributors": sum(1 for r in results if r["member"] == m["checkpoint"] and r["reason"] is None)}
+                    for m in members],
+        "retired": [{"checkpoint": m["checkpoint"], "name": m["name"], "from": gone[m["checkpoint"]][0],
+                     "why": gone[m["checkpoint"]][1]}
+                    for m in fam["members"] if m["checkpoint"] in gone and m["checkpoint"] not in counted
+                    and m["joined"] <= day],
+    }
+    return out
 
 
 def control_results(cp, win, ctx_base):
@@ -681,9 +798,11 @@ def period_timeline(change, s, root, until, today=None):
     return days, days[-1], False
 
 
-def effective_info(info, changes, s, root, day):
-    """Who is the reference, and who is published, on `day`, under the declared changes; and, for each
-    change whose parallel period covers `day`, (change, days, last day as known so far)."""
+def effective_info(info, changes, s, root, day, families=()):
+    """Who is the reference, and who is published, on `day`, under the declared changes and families;
+    and, for each change whose parallel period covers `day`, (change, days, last day as known so far).
+    From the day a family's rule takes effect, a family whose member is the reference becomes the
+    reference itself, under its own id, and its members are shadows."""
     eff = {cp: dict(v, publishes=v["reference"]) for cp, v in info.items()}
     current = []
     for c in changes:
@@ -698,6 +817,17 @@ def effective_info(info, changes, s, root, day):
         else:
             eff[f].update(reference=False, publishes=False)
             eff[t].update(reference=True, publishes=True)
+    for fam in families:
+        if not families_mod.in_force(fam, day):
+            continue
+        ids = families_mod.member_ids(fam)
+        if not any(eff.get(cp, {}).get("reference") for cp in ids):
+            continue
+        for cp in ids:
+            if cp in eff:
+                eff[cp].update(reference=False, publishes=False)
+        eff[fam["id"]] = {"grade": fam["grade"], "name": fam["name"], "reference": True, "publishes": True,
+                          "accepted": [], "family": fam}
     return eff, current
 
 
@@ -777,6 +907,8 @@ def record(cp, info, day, panel, s, result, problem, win, now):
     }
     if result and result.get("control"):
         rec["control"] = result["control"]
+    if info.get("family"):
+        rec["family"] = (result or {}).get("family") or {"id": cp, "name": info["name"], "members": [], "retired": []}
     return rec
 
 
@@ -798,6 +930,8 @@ def assess_all(root=".", today=None, now=None, verbose=True):
     info = checkpoints_info(candidates)
     changes = declared_changes(candidates, info)
     groups = affiliations.load(os.path.join(root, "affiliations.json"))
+    fams = families_mod.load(candidates)
+    census = families_mod.Census(root, groups)
     s = settings(panel)
     first = dt.date.fromisoformat(s["first_window"])
     now_dt = now or utc_now()
@@ -809,15 +943,16 @@ def assess_all(root=".", today=None, now=None, verbose=True):
         problem = win.problem
         if problem and day >= today:
             continue                      # today's files may still be on their way
-        eff, current = effective_info(info, changes, s, root, day)
+        eff, current = effective_info(info, changes, s, root, day, fams)
         probed = (win.manifest or {}).get("probe") if not problem else None
         if probed:
-            cps = probed
+            cps = list(probed)
         else:
             cps = [cp for cp in panel["probe"] if eff.get(cp, {}).get("publishes")]
+        cps += [k for k, v in eff.items() if v.get("family") and v.get("publishes")]
         recs, paths = {}, {}
         for cp in cps:
-            if cp not in info:
+            if cp not in info and not eff.get(cp, {}).get("family"):
                 print(f"{day}: {cp} is not in candidates.json; skipped")
                 continue
             path = os.path.join(root, "data", "assessments", day.isoformat(), slug_of(cp) + ".json")
@@ -826,8 +961,11 @@ def assess_all(root=".", today=None, now=None, verbose=True):
             result = None
             if not problem:
                 ctx = context(root, panel, day, win, first)
-                result = assess_checkpoint(cp, info[cp], win, day, ctx, groups)
-                result["control"] = control_results(cp, win, ctx)
+                if eff[cp].get("family"):
+                    result = assess_family(eff[cp]["family"], census, win, day, ctx, groups, info, panel)
+                else:
+                    result = assess_checkpoint(cp, info[cp], win, day, ctx, groups)
+                    result["control"] = control_results(cp, win, ctx)
             recs[cp] = record(cp, eff[cp], day, panel, s, result, problem, win, stamp)
             paths[cp] = path
         mark_rollover(day, recs, changes, current, info, s, root)
@@ -866,9 +1004,28 @@ def length_rules(listing, accepted, tiers=None, day=None):
     return out
 
 
-def report(target, root=".", ignore_reliability=False, max_first_token=None):
+def print_result(name, res, s):
+    print(f"\n{name}: {res['contributors']} of {res['panel']} contributors")
+    for p in sorted(res["providers"], key=lambda p: (p["result"] != "contributor", p["provider"].lower())):
+        m = p["measured"]
+        timing = "first token %s s, %s tok/s" % (m.get("first_token_s", "-"), m.get("tokens_per_second", "-"))
+        on = f"  on {p['member']}" if p.get("member") else ""
+        if p["result"] == "contributor":
+            print(f"  {p['provider']:<16} {p['output']} / {p['input']}   {timing}{on}")
+        else:
+            print(f"  {p['provider']:<16} EXCLUDED  {p['reason']}   {timing}{on}")
+    if res["price"]:
+        pr, un = res["price"], res["undiscounted"]
+        print(f"  Output {pr['output']}  Input {pr['input']}  Blended {pr['blended']}"
+              f"   (before discounts: {un['output']} / {un['input']} / {un['blended']})")
+    else:
+        print(f"  No price: fewer than {s['minimum_contributors']} contributors")
+
+
+def report(target, root=".", ignore_reliability=False, max_first_token=None, show_family=False):
     panel = load_json(os.path.join(root, "panel.json"))
-    info = checkpoints_info(load_json(os.path.join(root, "candidates.json")))
+    candidates = load_json(os.path.join(root, "candidates.json"))
+    info = checkpoints_info(candidates)
     groups = affiliations.load(os.path.join(root, "affiliations.json"))
     s = settings(panel)
     first = dt.date.fromisoformat(s["first_window"])
@@ -903,20 +1060,7 @@ def report(target, root=".", ignore_reliability=False, max_first_token=None):
         if cp not in info:
             continue
         res = assess_checkpoint(cp, info[cp], win, on_day, ctx, groups, ignore_reliability=ctx["window_day"] is None)
-        print(f"\n{info[cp]['name']}: {res['contributors']} of {res['panel']} contributors")
-        for p in sorted(res["providers"], key=lambda p: (p["result"] != "contributor", p["provider"].lower())):
-            m = p["measured"]
-            timing = "first token %s s, %s tok/s" % (m.get("first_token_s", "-"), m.get("tokens_per_second", "-"))
-            if p["result"] == "contributor":
-                print(f"  {p['provider']:<16} {p['output']} / {p['input']}   {timing}")
-            else:
-                print(f"  {p['provider']:<16} EXCLUDED  {p['reason']}   {timing}")
-        if res["price"]:
-            pr, un = res["price"], res["undiscounted"]
-            print(f"  Output {pr['output']}  Input {pr['input']}  Blended {pr['blended']}"
-                  f"   (before discounts: {un['output']} / {un['input']} / {un['blended']})")
-        else:
-            print(f"  No price: fewer than {s['minimum_contributors']} contributors")
+        print_result(info[cp]["name"], res, s)
         listing = win.listing(cp)
         rules = length_rules(listing, (listing or {}).get("accepted_precisions") or info[cp]["accepted"],
                              ctx.get("tiers"), ctx.get("tier_day"))
@@ -925,6 +1069,17 @@ def report(target, root=".", ignore_reliability=False, max_first_token=None):
         for name, tag, threshold, pin, pout in rules:
             print(f"  LENGTH-BASED PRICE: {name} ({tag}) from {threshold:,} input tokens, "
                   f"{per_million(pin)} / {per_million(pout)} input / output per million (D39)")
+    census = families_mod.Census(root, groups)
+    for fam in families_mod.load(candidates):
+        if not (show_family or families_mod.in_force(fam, on_day)):
+            continue
+        res = assess_family(fam, census, win, on_day, ctx, groups, info, panel,
+                            ignore_reliability=ctx["window_day"] is None)
+        print_result(fam["name"] + ("" if families_mod.in_force(fam, on_day) else " (not yet in force)"), res, s)
+        mix = ", ".join(f"{m['bought']} on {m['name']} ({m['contributors']} contributing)" for m in res["family"]["members"])
+        print(f"  Bought: {mix}")
+        for r in res["family"]["retired"]:
+            print(f"  No longer counting: {r['name']}, from {r['from']}: {r['why']}")
     return 0
 
 
@@ -936,7 +1091,8 @@ def main(argv):
         ft = None
         if "--first-token" in argv:
             ft = float(argv[argv.index("--first-token") + 1])
-        return report(argv[1], ignore_reliability="--ignore-reliability" in argv, max_first_token=ft)
+        return report(argv[1], ignore_reliability="--ignore-reliability" in argv, max_first_token=ft,
+                      show_family="--family" in argv)
     print(__doc__)
     return 2
 

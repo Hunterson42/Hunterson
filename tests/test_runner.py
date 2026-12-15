@@ -39,6 +39,15 @@ with open(os.path.join(out, "manifest.json"), "w") as f:
 print("stub probe done")
 '''
 
+STUB_ALARMS = r'''
+import os, sys
+code = int(os.environ.get("STUB_ALARMS_CODE", "0"))
+print("Key hunterson-probe: $10.00 spent this month." if code == 0 else
+      "ALARM: less than a week's spend is left under the key's limit.")
+print("key seen" if os.environ.get("OPENROUTER_API_KEY") else "no key")
+sys.exit(code)
+'''
+
 STUB_CENSUS = r'''
 import datetime as dt, json, os, sys
 day = dt.datetime.fromisoformat(os.environ["RUNNER_NOW"]).strftime("%Y-%m-%d")
@@ -102,12 +111,22 @@ open(os.path.join("data", "site", "track.json"), "w").write("{}")
 
 class Pings(BaseHTTPRequestHandler):
     count = 0
+    seen = []          # (method, path, body) of every ping
 
     def log_message(self, *args):
         pass
 
     def do_GET(self):
         Pings.count += 1
+        Pings.seen.append(("GET", self.path, ""))
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"OK")
+
+    def do_POST(self):
+        body = self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode()
+        Pings.count += 1
+        Pings.seen.append(("POST", self.path, body))
         self.send_response(200)
         self.end_headers()
         self.wfile.write(b"OK")
@@ -136,6 +155,7 @@ class RunnerTests(unittest.TestCase):
 
     def setUp(self):
         Pings.count = 0
+        Pings.seen = []
         self.tmp = tempfile.mkdtemp()
         self.remote = os.path.join(self.tmp, "remote.git")
         self.repo = os.path.join(self.tmp, "repo")
@@ -149,7 +169,8 @@ class RunnerTests(unittest.TestCase):
         shutil.copy(os.path.join(ROOT, "scripts", "runner.py"), os.path.join(self.repo, "scripts"))
         for name, text in (("probe.py", STUB_PROBE), ("census.py", STUB_CENSUS),
                            ("rank.py", "print('ranked')\n"), ("track.py", STUB_TRACK),
-                           ("gpuprices.py", STUB_GPU), ("marketdata.py", STUB_MARKET)):
+                           ("gpuprices.py", STUB_GPU), ("marketdata.py", STUB_MARKET),
+                           ("alarms.py", STUB_ALARMS)):
             with open(os.path.join(self.repo, "scripts", name), "w") as f:
                 f.write(text)
         git(self.repo, "add", "-A")
@@ -357,6 +378,43 @@ class RunnerTests(unittest.TestCase):
         self.assertIn("Market data 2026-10-20-1900, backfill (server)", self.remote_log())
         m = json.loads(git(self.remote, "show", "main:data/market/2026-10-20-1900/manifest.json"))
         self.assertEqual(m["slot"], "backfill")
+
+    def add_key_alarm(self):
+        with open(os.path.join(self.home, "keys.env"), "a") as f:
+            f.write("HEALTHCHECK_KEY=%s/key/\n" % self.ping_url)
+
+    def test_census_ends_with_the_key_alarm(self):
+        self.add_key_alarm()
+        r = self.run_job("census", "2026-10-20T06:15:00")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(("GET", "/ping/key/", ""), Pings.seen)
+        self.assertEqual(Pings.seen[-1][1], "/ping/key/", "the key alarm comes last")
+        self.assertIn("key seen", r.stdout)
+        self.assertIn("key alarm pinged", r.stdout)
+        with open(os.path.join(self.home, "logs", "runner-2026-10.log")) as f:
+            self.assertNotIn(self.ping_url, f.read(), "the alarm address must never be written to the log")
+
+    def test_a_key_alarm_fails_the_check_with_the_report(self):
+        self.add_key_alarm()
+        r = self.run_job("census", "2026-10-20T06:15:00", STUB_ALARMS_CODE="3")
+        self.assertEqual(r.returncode, 0, "the key alarm never changes the census job's exit code")
+        self.assertIn("Census 2026-10-20 (server)", self.remote_log())
+        method, path, body = Pings.seen[-1]
+        self.assertEqual((method, path), ("POST", "/ping/key/fail"))
+        self.assertIn("ALARM: less than a week's spend", body)
+
+    def test_key_alarm_by_hand(self):
+        self.add_key_alarm()
+        r = self.run_job("key", "2026-10-20T11:30:00", STUB_ALARMS_CODE="3")
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(Pings.seen[-1][:2], ("POST", "/ping/key/fail"))
+        self.assertEqual(self.remote_log().split(), ["start"], "the key alarm writes nothing to the repository")
+
+    def test_no_key_alarm_address_means_no_ping(self):
+        r = self.run_job("key", "2026-10-20T11:30:00")
+        self.assertEqual(r.returncode, 0)
+        self.assertEqual(Pings.seen, [])
+        self.assertIn("no key alarm address in keys.env", r.stdout)
 
     def test_keys_file_is_read_without_quotes_or_export(self):
         keys = runner.read_keys(os.path.join(self.home, "keys.env"))

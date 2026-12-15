@@ -48,6 +48,18 @@
       {"openrouter_id": "qwen/qwen3.6-27b", "native_precision": "fp8"}
     ]
   },
+  "families": [
+    {"id": "deepseek/deepseek-v4.1-flash-family",
+     "name": "DeepSeek V4.1-Flash, newest checkpoint each provider sells",
+     "short_name": "DeepSeek V4.1-Flash family",
+     "lab": "DeepSeek",
+     "from": "2027-01-11",
+     "members": [
+       {"checkpoint": "deepseek/deepseek-v4.1-flash", "joined": "2026-09-10", "commit": "5254448103b6254fc646dacbca1cbbf20e9216c1"},
+       {"checkpoint": "deepseek/deepseek-v4.1-flash-1017", "joined": "2026-10-17", "commit": "1bae0e1088993b9b82de08f59de5be5a34e42170"},
+       {"checkpoint": "deepseek/deepseek-v4.1-flash-1214", "joined": "2026-12-14", "commit": "1589ebaad349c28fa53ee02584ff0b48c1728522"}
+     ]}
+  ],
   "changes": [
     {"from": "deepseek/deepseek-v4.1-flash", "to": "deepseek/deepseek-v4.1-flash-1017", "first_day": "2026-11-25", "run_completed": "2026-11-24"}
   ]

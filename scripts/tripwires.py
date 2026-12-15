@@ -30,7 +30,9 @@ D50. Oversight: a reminder 7 days before publication would suspend itself,
     and again 2 days before.
 
 The leading challenger is the probed checkpoint in the reference's grade with
-the most providers, as on the site. Its tokens and the reference's come from
+the most providers, as on the site. When the reference is a family
+(methodology 1.1), its members are never challengers, and its tokens are those
+of the members that count that day, added together. Its tokens and the reference's come from
 OpenRouter's daily rankings in data/market/ (D38), matched through the
 census's canonical names; a later reading of the same day replaces an earlier
 one. A reference missing from a day's rankings while the challenger is listed
@@ -186,17 +188,27 @@ def check_11(recs, all_days, names, tokens, asof):
     today = all_days[-1][1] if all_days else {}
     if ref:
         import publish
-        others = [r for r in today.values() if not r.get("reference") and r.get("grade") == ref.get("grade")]
+        members = set(publish.family_members(ref))
+        others = [r for r in today.values() if not r.get("reference") and r.get("grade") == ref.get("grade")
+                  and r.get("checkpoint") not in members]
         lead = publish.leading(others)
     else:
         lead = None
     if not ref or not lead:
         lines.append("(a) No leading challenger today.")
     else:
-        a, b = names.get(lead["checkpoint"]), names.get(ref["checkpoint"])
+        # A family's tokens are its counting members' together: under methodology 1.1 the stale-reference
+        # note compares the family with the leading eligible model outside it.
+        counting = [m.get("checkpoint") for m in (ref.get("family") or {}).get("members") or []]
+        a = names.get(lead["checkpoint"])
+        b = [names.get(cp) for cp in counting] if counting else [names.get(ref["checkpoint"])]
+
+        def ref_tokens(day_tokens):
+            vals = [day_tokens.get(x) for x in b if day_tokens.get(x) is not None]
+            return sum(vals) if vals else None
         run, latest = 0, None
         for d in sorted(tokens, reverse=True):
-            c, rf = tokens[d].get(a), tokens[d].get(b)
+            c, rf = tokens[d].get(a), ref_tokens(tokens[d])
             if c is None:
                 break
             ratio = c / rf if rf else float("inf")

@@ -186,6 +186,12 @@ def iqm4(values):
     return sum(kept, Decimal(0)) / len(kept)
 
 
+def family_members(rec):
+    """The checkpoints of the family a record names, if it is a family's (methodology 1.1), else []."""
+    return [m.get("checkpoint") for m in ((rec or {}).get("family") or {}).get("members") or []] + \
+           [m.get("checkpoint") for m in ((rec or {}).get("family") or {}).get("retired") or []]
+
+
 def like_for_like(day, before):
     """What moved a figure since the assessment day before (methodology, section 16; notes/like-for-like.md):
     the change in the price paid among the providers that contributed on both days, worked out by the same
@@ -195,7 +201,8 @@ def like_for_like(day, before):
     providers contributed on both."""
     if not day or not before or not day.get("price") or not before.get("price"):
         return None
-    if before.get("checkpoint") != day.get("checkpoint") or next_assessment_day(before["date"]) != day["date"]:
+    same = before.get("checkpoint") == day.get("checkpoint") or before.get("checkpoint") in family_members(day)
+    if not same or next_assessment_day(before["date"]) != day["date"]:
         return None
 
     def paid(rec):
@@ -305,7 +312,8 @@ def load(assess_dir):
                 raise ValueError("%s: more than one %s file is marked as the reference" % (name, g["name"]))
             seen[g["key"]] = rec
         for key, rec in seen.items():
-            rest = others.get(key) or []
+            members = set(family_members(rec))
+            rest = [r for r in others.get(key) or [] if r.get("checkpoint") not in members]
             incoming = next((r for r in rest if parallel(r) and r.get("status") != "shadow"
                              and parallel(r).get("to_checkpoint") == r.get("checkpoint")), None)
             if incoming:
@@ -398,7 +406,12 @@ def record_html(day):
         row("Blended", e(money(day["price"]["blended"])), BLEND)
     if not day.get("suspended"):
         row("Contributors", "%d of %d" % (day["contributors"], day["panel"]), "providers tested")
-    row("Model", e(day["name"]), "the reference, as the lab published it")
+    fam = day.get("family")
+    if fam:
+        mix = ", ".join("%s on %s" % (m.get("contributors") or "none", m["name"]) for m in fam.get("members") or [])
+        row("Model", e(day["name"]), "the reference family; contributors bought " + mix if mix else "the reference family")
+    else:
+        row("Model", e(day["name"]), "the reference, as the lab published it")
     w = day.get("window") or {}
     if w.get("start_utc") and w.get("end_utc"):
         row("Bought", "%s to %s UTC" % (w["start_utc"][11:16], w["end_utc"][11:16]), "through OpenRouter, from London")
@@ -418,6 +431,9 @@ def panel_html(day):
     excluded = sorted([p for p in day["providers"] if p["result"] != "contributor"], key=lambda p: p["provider"].lower())
     first_in = next((i for i, p in enumerate(contributors) if p.get("in_mean")), 0)
     rows = []
+
+    def on(p):
+        return '<span class="why">on %s</span>' % e(p["member"]) if p.get("member") else ""
     for i, p in enumerate(contributors):
         if p.get("in_mean"):
             res, short = "In the average", "In the average"
@@ -425,12 +441,12 @@ def panel_html(day):
             end = "Lowest" if i < first_in else "Highest"
             res = "Left out of the average<span class=\"why\">%s quarter of prices</span>" % end
             short = "Left out: %s quarter" % end.lower()
-        rows.append('          <tr><th scope="row">%s<span class="why res-m">%s</span></th><td class="r">%s</td><td class="r">%s</td><td class="res">%s</td></tr>'
-                    % (e(p["provider"]), short, e(money(p["input"])), e(money(p["output"])), res))
+        rows.append('          <tr><th scope="row">%s%s<span class="why res-m">%s</span></th><td class="r">%s</td><td class="r">%s</td><td class="res">%s</td></tr>'
+                    % (e(p["provider"]), on(p), short, e(money(p["input"])), e(money(p["output"])), res))
     for p in excluded:
         why = e(p.get("reason") or "")
-        rows.append('          <tr class="out"><th scope="row">%s<span class="why res-m">Excluded: %s</span></th><td class="r"></td><td class="r"></td>'
-                    '<td class="res">Excluded<span class="why">%s</span></td></tr>' % (e(p["provider"]), why, why))
+        rows.append('          <tr class="out"><th scope="row">%s%s<span class="why res-m">Excluded: %s</span></th><td class="r"></td><td class="r"></td>'
+                    '<td class="res">Excluded<span class="why">%s</span></td></tr>' % (e(p["provider"]), on(p), why, why))
     n_c = len(contributors)
     k = n_c // 4
     intro = "%d providers were tested. %d passed every test and contributed" % (day["panel"], n_c)
@@ -442,6 +458,12 @@ def panel_html(day):
         intro += "; the price is the average of all of them."
     if excluded:
         intro += " %d %s excluded, for the reason shown." % (len(excluded), "was" if len(excluded) == 1 else "were")
+    fam = day.get("family")
+    if fam:
+        bought = [m for m in fam.get("members") or [] if m.get("bought")]
+        intro += (" Each provider was bought on the newest member of the family that it sells: "
+                  + "; ".join("%d on %s, %d of them contributing" % (m["bought"], m["name"], m.get("contributors") or 0)
+                              for m in bought) + ".")
     return intro, "\n".join(rows)
 
 
@@ -796,6 +818,11 @@ def page(days, idx, kind, opts, template, g):
     return out
 
 
+def card_name(day):
+    """The name on the image card: a family's short name, since its full name does not fit."""
+    return ((day.get("family") or {}).get("short_name")) or day["name"]
+
+
 def card(days, idx, opts, template, g):
     day, prev = days[idx], previous_published(days, idx)
     fig, unit = figure_html(day, prev)
@@ -818,7 +845,7 @@ def card(days, idx, opts, template, g):
         "date_long": e(long_date(day["date"])), "figure": fig,
         "unit_line": unit, "change": chg, "side": side, "wide": wide,
         "url_short": e("%s/%s/%s/" % (opts["base_url"].replace("https://", ""), g["key"], day["date"])),
-        "contributors_line": e(day["name"] if "<dl>" in side else "%d contributors. %s" % (day["contributors"], day["name"])),
+        "contributors_line": e(card_name(day) if "<dl>" in side else "%d contributors. %s" % (day["contributors"], card_name(day))),
         "stamp": '<span class="stamp">Illustrative</span>' if day.get("illustrative") else "",
         "record_meta": record_meta(record_of(day, prev)),
         "series_json": series(chart_days),
