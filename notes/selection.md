@@ -774,7 +774,7 @@ Rule 1.7 (D3), and section 4.6 of the methodology, require every model seen in t
 
 **DeepSeek V4.1-Flash-1214 is a new checkpoint of the reference's model, and is added to the probe.** Its `config.json`, `tokenizer.json` and `tokenizer_config.json` are the same files as 1017's, its weights the same size, and all 48 weight files differ, so it is a new checkpoint, as 1017 was of V4.1-Flash. DeepSeek describes it as an upgraded release building on V4.1-Flash and 1017, and lists it on the venue on the same price schedule as 1017 the day before it was listed. It is added to the probe as a fourth checkpoint, as 1017 was on its release day (section 3.5), so that its shadow windows build up: it is assessed each window and its file published with the others, but it publishes no figure, and the pages, the card and the post are unchanged while the parallel period runs. It reads as a member of the DeepSeek V4.1-Flash family under rule 1.23, which takes effect on 11 January 2027 if methodology 1.1 is adopted; the code that applies the rule comes in its own pull request.
 
-**Its lead counts from today.** On 15 December it had eleven qualifying providers to the reference's nine, so the tracker counts it leading, day 1 of 20. If it leads on every census day, its twentieth is Sunday 3 January 2027, inside the parallel period that ends on 7 January. What a run completed during a parallel period starts is open item 14.
+**Its lead counts from today.** On 15 December it had eleven qualifying providers to the reference's nine, so the tracker counts it leading, day 1 of 20. If it leads on every census day, its twentieth is Sunday 3 January 2027, inside the parallel period that ends on 7 January. What a run completed during a parallel period starts is open item 14, settled on 15 December by rule 1.26.
 
 **Qwen4-35B-A3B counts at bf16 and fp8.** The venue names Qwen's own repository, whose `config.json` has no quantization_config and whose weights are bfloat16, so its native precision is bf16. Qwen also publishes `Qwen/Qwen4-35B-A3B-FP8`, which its card describes as the post-trained model's weights quantised to fp8 in blocks of 128 by 128, with the BF16 repository as its base. Those are the same weights stored another way, not weights of their own as NVIDIA's distilled NVFP4 release was (rule 1.22), so the maker publishes the checkpoint in two formats and, under rule 1.3, the exact tags bf16 and fp8 both count. Its thinking can be switched off, so it is eligible and a challenger the tracker watches. With seven qualifying providers it cannot change the Standard result now: the reference had nine on 15 December and 1017 eighteen.
 
@@ -785,6 +785,15 @@ Rule 1.7 (D3), and section 4.6 of the methodology, require every model seen in t
 ### 1.25 Kimi K3.1 Pro the Frontier reference, 15 December 2026
 
 Kimi K3.1 Pro led Kimi K3 on qualifying providers on every census day from 24 November, and completed 20 on the census of 13 December, so under rule 1.6 it is Frontier's reference from that day. Frontier is not published (D58), so there is no parallel period and no conversion ratio: the flag in `candidates.json` moves to it with this record, and the tracker measures Frontier's challengers against it from the next census. Thinking switches off on it through the venue, as the switch test of 9 November showed on 14 of 16 endpoints. It stays pinned at commit `d9e99b0` (section 5.3), with accepted tags mxfp4 and fp4. Kimi K3 stays a candidate. Nothing probed, assessed or published changes, but for the census page, which names each grade's reference.
+
+### 1.26 A run by a member of the reference's announced family, 15 December 2026
+
+Decided on 15 December 2026 (D61), settling open item 14. Section 4.5 of the methodology starts a change of reference when a challenger leads the reference on qualifying providers on 20 census days in a row. It does not say what a run completed during a parallel period starts, nor how to treat a run by a checkpoint that an announced change to the methodology will make a member of the reference's family. Settled here, before any such run is complete, so that it is not decided with figures in view.
+
+- **The rule.** Until the family rule of rule 1.23 takes effect, a run of 20 census days completed by a checkpoint declared in `candidates.json` as a member of the reference's family starts no change of reference. The run is counted and shown as any challenger's, and the tracker labels it. A change already declared under rule 1.21 is not affected: DeepSeek V4.1-Flash-1017 becomes the reference on Friday 8 January 2027, as declared on 24 November.
+- **Why.** A second change started under version 1.0 a week before 11 January would have as its outgoing side V4.1-Flash, which stops being the reference on 8 January; and from 11 January the incoming side is bought as part of the reference's family, each provider on the newest member it sells, with no parallel period and no conversion ratio. It would publish a second price and ratio beside the period under way, only for the rule announced on 11 December to end it within days, leaving a conversion ratio nobody could use.
+- **If version 1.1 does not take effect.** If methodology 1.1 does not take effect on 11 January 2027, or takes effect without the checkpoint as a member, this rule lapses that day: a run the checkpoint has completed and still holds on that day's census starts a change of reference under section 4.5, declared under rule 1.21 with the period from the next assessment day.
+- **Where it applies.** DeepSeek V4.1-Flash-1214 led V4.1-Flash 11 to 9 on the census of 15 December, day 1 of 20 (rule 1.24); leading every census day, it completes 20 on Sunday 3 January 2027. Its run starts no change. A site note dated 16 December says so, and that because 1214 joins the family the figure on 11 January may differ from 1017's own, unlike the expectation in the note of 11 December. Nothing assessed or published changes.
 
 ---
 
@@ -1400,9 +1409,9 @@ The ambiguity of bare `fp4` is a live problem for gpt-oss, whose native format i
 13. Kimi K3's repository has changed since its recorded hash `c5d1dd4`,
     including `encoding_k3.py` on 20 August. Read the change before Frontier is
     probed, and re-pin if the chat template changed (rule 1.20)
-14. Before 3 January 2027: what a run that DeepSeek V4.1-Flash-1214 completes
-    during the parallel period starts, given that rule 1.23 would make it a
-    member of the reference's family from 11 January (rule 1.24)
+14. Settled 15 December: a run that DeepSeek V4.1-Flash-1214 completes before
+    11 January 2027, when rule 1.23 makes it a member of the reference's family,
+    starts no change of reference (rule 1.26, D61)
 
 ---
 

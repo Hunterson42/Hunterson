@@ -272,5 +272,57 @@ class TripwireTests(unittest.TestCase):
         self.assertIn("Other's OpenRouter tokens were 2.67 times the reference's", text)
 
 
+class TrackerTests(unittest.TestCase):
+    """Rule 1.26 (D61): before the family rule takes effect, a run completed by a declared member
+    starts no change of reference, unless that change was already declared; the tracker says so."""
+
+    def track(self, family_from):
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root)
+        shutil.copytree(os.path.join(ROOT, "scripts"), os.path.join(root, "scripts"),
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        grade = [{"openrouter_id": f"lab/{x}", "native_precision": "fp8", "name": x.upper()} for x in "abcx"]
+        grade[0]["reference"] = True
+        cand = {"grades": {"Standard (30B active or fewer)": grade},
+                "families": [{"id": "lab/a-family", "name": "A, newest checkpoint each provider sells",
+                              "short_name": "A family", "lab": "Lab", "from": family_from,
+                              "members": [{"checkpoint": "lab/a", "joined": "2026-09-01"},
+                                          {"checkpoint": "lab/b", "joined": "2026-10-01"},
+                                          {"checkpoint": "lab/c", "joined": "2026-10-20"}]}],
+                "changes": [{"from": "lab/a", "to": "lab/b", "first_day": "2026-11-22", "run_completed": "2026-11-21"}]}
+        with open(os.path.join(root, "candidates.json"), "w") as f:
+            json.dump(cand, f)
+        with open(os.path.join(root, "affiliations.json"), "w") as f:
+            json.dump({"groups": []}, f)
+        sellers = {"a": 1, "b": 2, "c": 3, "x": 3}
+        for i in range(21):
+            day = (dt.date(2026, 11, 1) + dt.timedelta(days=i)).isoformat()
+            os.makedirs(os.path.join(root, "data", "census", day, "endpoints"))
+            for x, n in sellers.items():
+                with open(os.path.join(root, "data", "census", day, "endpoints", f"lab__{x}.json"), "w") as f:
+                    json.dump({"data": {"endpoints": [{"provider_name": f"P{k}", "quantization": "fp8"}
+                                                      for k in range(n)]}}, f)
+        r = __import__("subprocess").run([sys.executable, "scripts/track.py"], cwd=root, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(os.path.join(root, "data", "site", "track.json")) as f:
+            site = json.load(f)
+        return {c["id"]: (c["stickiness"] or {}).get("state") for g in site["grades"] for c in g["candidates"]}
+
+    def test_a_members_run_before_the_rule_starts_no_change(self):
+        state = self.track("2027-01-11")
+        self.assertEqual(state["lab/c"], "leading 21 consecutive days; no change of reference: "
+                                         "a member of the A family from 11 January 2027 (rule 1.26)")
+        self.assertEqual(state["lab/b"], "ROLLOVER TRIGGERED, 21 consecutive days",
+                         "a change already declared under rule 1.21 is not affected")
+        self.assertEqual(state["lab/x"], "ROLLOVER TRIGGERED, 21 consecutive days",
+                         "a model outside the family is a challenger as before")
+
+    def test_once_the_rule_is_in_force_members_are_not_challengers(self):
+        state = self.track("2026-11-15")
+        self.assertEqual(state["lab/c"], "family member")
+        self.assertEqual(state["lab/b"], "family member")
+        self.assertNotIn("rule 1.26", state["lab/x"] or "")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -17,7 +17,10 @@ their own: the members that count, the leads between them that retire an older
 member, and any member already retired. From the day a family's rule takes
 effect, when the grade's reference is a member, stickiness is measured against
 the family, counting each provider once whichever members it sells, and its
-members are not challengers.
+members are not challengers. Before that day, a member's lead over the
+reference is counted and shown as any challenger's, but a run of 20 days starts
+no change of reference unless that change was already declared (rule 1.26,
+decision D61), and the tracker says so.
 """
 import json
 import os
@@ -163,6 +166,10 @@ for grade, entries in cfg["grades"].items():
 
     ref = next((e for e in entries if e.get("reference")), None)
     fam = families_mod.of_checkpoint(FAMILIES, ref["openrouter_id"]) if ref else None
+    # Rule 1.26 (D61): before the reference's family is in force, a run completed by one of its
+    # declared members starts no change of reference, unless the change was already declared.
+    announced = fam
+    declared = {c.get("to") for c in cfg.get("changes") or []}
     if fam and not families_mod.in_force(fam, days[-1]):
         fam = None
     if ref and fam:
@@ -196,6 +203,13 @@ for grade, entries in cfg["grades"].items():
                 state = "not eligible, thinking mandatory" + (f" (leading {streak} days)" if streak else "")
             elif streak == 0:
                 state = "not leading"
+            elif (announced and e["openrouter_id"] in families_mod.member_ids(announced)
+                  and e["openrouter_id"] not in declared):
+                start = announced["start"]
+                run = (f"leading {streak} of {STICKINESS_DAYS} consecutive days" if streak < STICKINESS_DAYS
+                       else f"leading {streak} consecutive days")
+                state = (f"{run}; no change of reference: a member of the "
+                         f"{announced.get('short_name') or announced['name']} from {start.day} {start:%B %Y} (rule 1.26)")
             elif streak >= STICKINESS_DAYS:
                 state = f"**ROLLOVER TRIGGERED**, {streak} consecutive days"
             else:
