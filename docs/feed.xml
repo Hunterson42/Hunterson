@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom"><id>https://hunterson.org/</id><title>Hunterson Standard Inference, Europe</title><subtitle>The daily price, in US dollars per million tokens.</subtitle><link href="https://hunterson.org/"/><link rel="self" href="https://hunterson.org/feed.xml"/><updated>2026-12-17T14:37:44Z</updated><author><name>Malcolm Hunter</name></author><rights>Free to use with credit. See https://hunterson.org/licence/</rights>
+<feed xmlns="http://www.w3.org/2005/Atom"><id>https://hunterson.org/</id><title>Hunterson Standard Inference, Europe</title><subtitle>The daily price, in US dollars per million tokens.</subtitle><link href="https://hunterson.org/"/><link rel="self" href="https://hunterson.org/feed.xml"/><updated>2026-12-18T14:37:09Z</updated><author><name>Malcolm Hunter</name></author><rights>Free to use with credit. See https://hunterson.org/licence/</rights>
+<entry><id>https://hunterson.org/standard/2026-12-18/</id><title>18 December 2026: input $0.2017, output $0.8265 per million tokens</title><link href="https://hunterson.org/standard/2026-12-18/"/><updated>2026-12-18T14:37:09Z</updated><summary>Hunterson Standard Inference, Europe
+18 December 2026
+
+Per million tokens:
+DeepSeek V4.1-Flash: input $0.2017, output $0.8265
+DeepSeek V4.1-Flash-1017: input $0.1450, output $0.5776
+Ratio 0.6989. Day 18 of 30 side by side.</summary></entry>
 <entry><id>https://hunterson.org/standard/2026-12-17/</id><title>17 December 2026: input $0.2017, output $0.8240 per million tokens</title><link href="https://hunterson.org/standard/2026-12-17/"/><updated>2026-12-17T14:37:44Z</updated><summary>Hunterson Standard Inference, Europe
 17 December 2026
 
@@ -190,10 +197,4 @@ Blended $0.2449. 14 contributors. DeepSeek V4.1-Flash.</summary></entry>
 Input $0.2060, output $0.8754 per million tokens
 Input up 6.46%, output up 5.95%
 Blended $0.2454. 13 contributors. DeepSeek V4.1-Flash.</summary></entry>
-<entry><id>https://hunterson.org/standard/2026-11-06/</id><title>6 November 2026: input $0.1935, output $0.8262 per million tokens</title><link href="https://hunterson.org/standard/2026-11-06/"/><updated>2026-11-06T14:37:09Z</updated><summary>Hunterson Standard Inference, Europe
-6 November 2026
-
-Input $0.1935, output $0.8262 per million tokens
-Input up 0.57%, output up 0.25%
-Blended $0.2307. 15 contributors. DeepSeek V4.1-Flash.</summary></entry>
 </feed>
