@@ -1,23 +1,23 @@
 {
  "schema_version": 1,
- "date": "2026-12-20",
- "models_with_endpoints": 414,
+ "date": "2026-12-21",
+ "models_with_endpoints": 415,
  "models_with_five_plus_providers": 47,
  "rows": [
   {
    "rank": 1,
    "model": "deepseek/deepseek-v4.1-flash-1214",
    "providers": 43,
-   "endpoints": 62,
+   "endpoints": 63,
    "quantisation": {
     "unknown": 31,
-    "fp8": 20,
-    "fp4": 8,
+    "fp8": 23,
+    "fp4": 6,
     "mxfp4": 3
    },
    "output_usd_per_m": {
     "low": 0.1,
-    "median": 0.48,
+    "median": 0.5,
     "high": 3.65
    }
   },
@@ -40,24 +40,6 @@
   },
   {
    "rank": 3,
-   "model": "z-ai/glm-5.3-flash",
-   "providers": 34,
-   "endpoints": 46,
-   "quantisation": {
-    "unknown": 15,
-    "fp4": 13,
-    "fp8": 9,
-    "nvfp4": 8,
-    "bf16": 1
-   },
-   "output_usd_per_m": {
-    "low": 0.125,
-    "median": 0.45,
-    "high": 1.3
-   }
-  },
-  {
-   "rank": 4,
    "model": "z-ai/glm-5.3",
    "providers": 33,
    "endpoints": 53,
@@ -70,16 +52,34 @@
    "output_usd_per_m": {
     "low": 1.1,
     "median": 3.5,
-    "high": 8.58
+    "high": 6.6
+   }
+  },
+  {
+   "rank": 4,
+   "model": "z-ai/glm-5.3-flash",
+   "providers": 33,
+   "endpoints": 45,
+   "quantisation": {
+    "unknown": 14,
+    "fp4": 13,
+    "fp8": 9,
+    "nvfp4": 8,
+    "bf16": 1
+   },
+   "output_usd_per_m": {
+    "low": 0.125,
+    "median": 0.5,
+    "high": 1.3
    }
   },
   {
    "rank": 5,
    "model": "moonshotai/kimi-k3.1-pro",
-   "providers": 29,
-   "endpoints": 45,
+   "providers": 28,
+   "endpoints": 43,
    "quantisation": {
-    "mxfp4": 18,
+    "mxfp4": 16,
     "unknown": 16,
     "fp4": 8,
     "fp8": 2,
@@ -106,7 +106,7 @@
    },
    "output_usd_per_m": {
     "low": 1.05,
-    "median": 1.955,
+    "median": 1.9305,
     "high": 3.2
    }
   },
@@ -130,23 +130,6 @@
   },
   {
    "rank": 8,
-   "model": "moonshotai/kimi-k3",
-   "providers": 20,
-   "endpoints": 31,
-   "quantisation": {
-    "unknown": 14,
-    "fp4": 9,
-    "mxfp4": 7,
-    "fp8": 1
-   },
-   "output_usd_per_m": {
-    "low": 7.5,
-    "median": 15.0,
-    "high": 22.5
-   }
-  },
-  {
-   "rank": 9,
    "model": "deepseek/deepseek-v4.1-flash",
    "providers": 19,
    "endpoints": 31,
@@ -159,6 +142,23 @@
     "low": 0.2,
     "median": 0.78,
     "high": 2.4
+   }
+  },
+  {
+   "rank": 9,
+   "model": "moonshotai/kimi-k3",
+   "providers": 19,
+   "endpoints": 30,
+   "quantisation": {
+    "unknown": 14,
+    "fp4": 9,
+    "mxfp4": 6,
+    "fp8": 1
+   },
+   "output_usd_per_m": {
+    "low": 7.5,
+    "median": 15.0,
+    "high": 22.5
    }
   },
   {
@@ -194,7 +194,7 @@
    },
    "output_usd_per_m": {
     "low": 0.15,
-    "median": 0.6,
+    "median": 0.5,
     "high": 0.95
    }
   },
@@ -263,7 +263,7 @@
    },
    "output_usd_per_m": {
     "low": 0.14,
-    "median": 0.262,
+    "median": 0.265,
     "high": 1.122
    }
   },
@@ -328,7 +328,7 @@
     "fp4": 2
    },
    "output_usd_per_m": {
-    "low": 2.34,
+    "low": 2.65,
     "median": 3.0,
     "high": 3.65
    }
@@ -491,7 +491,7 @@
     "unknown": 1
    },
    "output_usd_per_m": {
-    "low": 0.056,
+    "low": 0.0625,
     "median": 0.15,
     "high": 0.25
    }
