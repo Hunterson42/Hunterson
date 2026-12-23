@@ -1,0 +1,565 @@
+{
+ "schema": 1,
+ "date": "2026-12-23",
+ "checkpoint": "deepseek/deepseek-v4.1-flash-1214",
+ "name": "DeepSeek V4.1-Flash-1214",
+ "grade": "Standard",
+ "reference": false,
+ "status": "shadow",
+ "reason": "0 contributors, below the minimum of 5",
+ "methodology_version": "1.0",
+ "published_utc": null,
+ "assessed_utc": "2026-12-23T14:37:10Z",
+ "window": {
+  "start_utc": "2026-12-23T14:05:04.676612Z",
+  "end_utc": "2026-12-23T14:36:37.784758Z"
+ },
+ "panel": 19,
+ "contributors": 0,
+ "price": null,
+ "undiscounted": null,
+ "providers": [
+  {
+   "provider": "Chutes",
+   "result": "excluded",
+   "reason": "Reliable: completed requests in 5 of the previous 10 windows, at least 8 of the last 10 needed",
+   "measured": {
+    "tag": "chutes/fp8",
+    "requests": 3,
+    "completed": 3,
+    "discount": "0",
+    "reliability": "5 of 10",
+    "first_token_s": 1.4,
+    "tokens_per_second": 147.6,
+    "input_tokens": 7618,
+    "receipt_vs_listed_percent": "0.00",
+    "paid_output": "1.4000",
+    "paid_input": "0.5500"
+   },
+   "tests": {
+    "Listed": true,
+    "Reliable": false,
+    "Complete": true,
+    "Correct": true,
+    "Clean": true,
+    "Fast enough": true,
+    "Same input": true,
+    "Receipt": true
+   }
+  },
+  {
+   "provider": "Cohere",
+   "result": "excluded",
+   "reason": "Reliable: completed requests in 5 of the previous 10 windows, at least 8 of the last 10 needed",
+   "measured": {
+    "tag": "cohere/fp8",
+    "requests": 3,
+    "completed": 3,
+    "discount": "0",
+    "reliability": "5 of 10",
+    "first_token_s": 0.51,
+    "tokens_per_second": 212.7,
+    "input_tokens": 7619,
+    "receipt_vs_listed_percent": "0.00",
+    "paid_output": "0.5000",
+    "paid_input": "0.1000"
+   },
+   "tests": {
+    "Listed": true,
+    "Reliable": false,
+    "Complete": true,
+    "Correct": true,
+    "Clean": true,
+    "Fast enough": true,
+    "Same input": true,
+    "Receipt": true
+   }
+  },
+  {
+   "provider": "CoreWeave",
+   "result": "excluded",
+   "reason": "Reliable: completed requests in 5 of the previous 10 windows, at least 8 of the last 10 needed",
+   "measured": {
+    "tag": "coreweave/fp8",
+    "requests": 3,
+    "completed": 3,
+    "discount": "0",
+    "reliability": "5 of 10",
+    "first_token_s": 0.6,
+    "tokens_per_second": 236.4,
+    "input_tokens": 7619,
+    "receipt_vs_listed_percent": "0.00",
+    "paid_output": "0.6000",
+    "paid_input": "0.1500"
+   },
+   "tests": {
+    "Listed": true,
+    "Reliable": false,
+    "Complete": true,
+    "Correct": true,
+    "Clean": true,
+    "Fast enough": true,
+    "Same input": true,
+    "Receipt": true
+   }
+  },
+  {
+   "provider": "Crusoe",
+   "result": "excluded",
+   "reason": "Reliable: completed requests in 5 of the previous 10 windows, at least 8 of the last 10 needed",
+   "measured": {
+    "tag": "crusoe/fp8",
+    "requests": 3,
+    "completed": 3,
+    "discount": "0.27",
+    "reliability": "5 of 10",
+    "first_token_s": 0.3,
+    "tokens_per_second": 435.5,
+    "input_tokens": 7620,
+    "receipt_vs_listed_percent": "0.00",
+    "paid_output": "0.8760",
+    "paid_input": "0.2117"
+   },
+   "tests": {
+    "Listed": true,
+    "Reliable": false,
+    "Complete": true,
+    "Correct": true,
+    "Clean": true,
+    "Fast enough": true,
+    "Same input": true,
+    "Receipt": true
+   }
+  },
+  {
+   "provider": "DeepInfra",
+   "result": "excluded",
+   "reason": "Reliable: completed requests in 5 of the previous 10 windows, at least 8 of the last 10 needed",
+   "measured": {
+    "tag": "deepinfra/fp8",
+    "requests": 3,
+    "completed": 3,
+    "discount": "0.51",
+    "reliability": "5 of 10",
+    "first_token_s": 0.55,
+    "tokens_per_second": 75.3,
+    "input_tokens": 7621,
+    "receipt_vs_listed_percent": "0.00",
+    "paid_output": "0.2940",
+    "paid_input": "0.0980"
+   },
+   "tests": {
+    "Listed": true,
+    "Reliable": false,
+    "Complete": true,
+    "Correct": true,
+    "Clean": true,
+    "Fast enough": true,
+    "Same input": true,
+    "Receipt": true
+   }
+  },
+  {
+   "provider": "Doubleword",
+   "result": "excluded",
+   "reason": "Reliable: completed requests in 2 of the previous 10 windows, at least 8 of the last 10 needed",
+   "measured": {
+    "tag": "doubleword/fp8/us",
+    "requests": 3,
+    "completed": 3,
+    "discount": "0",
+    "reliability": "2 of 10",
+    "first_token_s": 1.09,
+    "tokens_per_second": 122.0,
+    "input_tokens": 7618,
+    "receipt_vs_listed_percent": "0.00",
+    "paid_output": "0.3200",
+    "paid_input": "0.0700"
+   },
+   "tests": {
+    "Listed": true,
+    "Reliable": false,
+    "Complete": true,
+    "Correct": true,
+    "Clean": true,
+    "Fast enough": true,
+    "Same input": true,
+    "Receipt": true
+   }
+  },
+  {
+   "provider": "Featherless",
+   "result": "excluded",
+   "reason": "Reliable: completed requests in 4 of the previous 10 windows, at least 8 of the last 10 needed",
+   "measured": {
+    "tag": "featherless/fp8",
+    "requests": 3,
+    "completed": 3,
+    "discount": "0",
+    "reliability": "4 of 10",
+    "first_token_s": 1.19,
+    "tokens_per_second": 159.2,
+    "input_tokens": 7619,
+    "receipt_vs_listed_percent": "0.00",
+    "paid_output": "0.6000",
+    "paid_input": "0.1000"
+   },
+   "tests": {
+    "Listed": true,
+    "Reliable": false,
+    "Complete": true,
+    "Correct": true,
+    "Clean": true,
+    "Fast enough": true,
+    "Same input": true,
+    "Receipt": true
+   }
+  },
+  {
+   "provider": "InferenceNet",
+   "result": "excluded",
+   "reason": "Reliable: completed requests in 4 of the previous 10 windows, at least 8 of the last 10 needed",
+   "measured": {
+    "tag": "inference-net/fp8/us",
+    "requests": 3,
+    "completed": 3,
+    "discount": "0",
+    "reliability": "4 of 10",
+    "first_token_s": 0.52,
+    "tokens_per_second": 155.5,
+    "input_tokens": 7619,
+    "receipt_vs_listed_percent": "0.00",
+    "paid_output": "0.2200",
+    "paid_input": "0.1400"
+   },
+   "tests": {
+    "Listed": true,
+    "Reliable": false,
+    "Complete": true,
+    "Correct": true,
+    "Clean": true,
+    "Fast enough": true,
+    "Same input": true,
+    "Receipt": true
+   }
+  },
+  {
+   "provider": "Krea",
+   "result": "excluded",
+   "reason": "Reliable: completed requests in 3 of the previous 10 windows, at least 8 of the last 10 needed",
+   "measured": {
+    "tag": "krea/fp8",
+    "requests": 3,
+    "completed": 3,
+    "discount": "0",
+    "reliability": "3 of 10",
+    "first_token_s": 0.51,
+    "tokens_per_second": 190.5,
+    "input_tokens": 7617,
+    "receipt_vs_listed_percent": "0.00",
+    "paid_output": "0.6000",
+    "paid_input": "0.1500"
+   },
+   "tests": {
+    "Listed": true,
+    "Reliable": false,
+    "Complete": true,
+    "Correct": true,
+    "Clean": true,
+    "Fast enough": true,
+    "Same input": true,
+    "Receipt": true
+   }
+  },
+  {
+   "provider": "Makora",
+   "result": "excluded",
+   "reason": "Reliable: completed requests in 5 of the previous 10 windows, at least 8 of the last 10 needed",
+   "measured": {
+    "tag": "makora/fp8",
+    "requests": 3,
+    "completed": 3,
+    "discount": "0",
+    "reliability": "5 of 10",
+    "first_token_s": 1.61,
+    "tokens_per_second": 93.3,
+    "input_tokens": 7618,
+    "receipt_vs_listed_percent": "0.00",
+    "paid_output": "0.6000",
+    "paid_input": "0.1000"
+   },
+   "tests": {
+    "Listed": true,
+    "Reliable": false,
+    "Complete": true,
+    "Correct": true,
+    "Clean": true,
+    "Fast enough": true,
+    "Same input": true,
+    "Receipt": true
+   }
+  },
+  {
+   "provider": "Morph",
+   "result": "excluded",
+   "reason": "Reliable: completed requests in 5 of the previous 10 windows, at least 8 of the last 10 needed",
+   "measured": {
+    "tag": "morph/fp8",
+    "requests": 3,
+    "completed": 3,
+    "discount": "0",
+    "reliability": "5 of 10",
+    "first_token_s": 0.32,
+    "tokens_per_second": 183.0,
+    "input_tokens": 7619,
+    "receipt_vs_listed_percent": "0.00",
+    "paid_output": "0.1810",
+    "paid_input": "0.0470"
+   },
+   "tests": {
+    "Listed": true,
+    "Reliable": false,
+    "Complete": true,
+    "Correct": true,
+    "Clean": true,
+    "Fast enough": true,
+    "Same input": true,
+    "Receipt": true
+   }
+  },
+  {
+   "provider": "Parasail",
+   "result": "excluded",
+   "reason": "Reliable: completed requests in 5 of the previous 10 windows, at least 8 of the last 10 needed",
+   "measured": {
+    "tag": "parasail/fp8",
+    "requests": 3,
+    "completed": 3,
+    "discount": "0",
+    "reliability": "5 of 10",
+    "first_token_s": 0.58,
+    "tokens_per_second": 153.6,
+    "input_tokens": 7621,
+    "receipt_vs_listed_percent": "0.00",
+    "paid_output": "0.6000",
+    "paid_input": "0.1500"
+   },
+   "tests": {
+    "Listed": true,
+    "Reliable": false,
+    "Complete": true,
+    "Correct": true,
+    "Clean": true,
+    "Fast enough": true,
+    "Same input": true,
+    "Receipt": true
+   }
+  },
+  {
+   "provider": "Pareto Inference",
+   "result": "excluded",
+   "reason": "Reliable: completed requests in 5 of the previous 10 windows, at least 8 of the last 10 needed",
+   "measured": {
+    "tag": "pareto-inference/fp8",
+    "requests": 3,
+    "completed": 3,
+    "discount": "0",
+    "reliability": "5 of 10",
+    "first_token_s": 0.97,
+    "tokens_per_second": 82.8,
+    "input_tokens": 7620,
+    "receipt_vs_listed_percent": "0.00",
+    "paid_output": "0.3000",
+    "paid_input": "0.0750"
+   },
+   "tests": {
+    "Listed": true,
+    "Reliable": false,
+    "Complete": true,
+    "Correct": true,
+    "Clean": true,
+    "Fast enough": true,
+    "Same input": true,
+    "Receipt": true
+   }
+  },
+  {
+   "provider": "Particle AI",
+   "result": "excluded",
+   "reason": "Reliable: completed requests in 3 of the previous 10 windows, at least 8 of the last 10 needed",
+   "measured": {
+    "tag": "particle-ai/us",
+    "requests": 3,
+    "completed": 3,
+    "discount": "0",
+    "reliability": "3 of 10",
+    "first_token_s": 0.39,
+    "tokens_per_second": 119.6,
+    "input_tokens": 7617,
+    "receipt_vs_listed_percent": "0.00",
+    "paid_output": "0.4500",
+    "paid_input": "0.0575"
+   },
+   "tests": {
+    "Listed": true,
+    "Reliable": false,
+    "Complete": true,
+    "Correct": true,
+    "Clean": true,
+    "Fast enough": true,
+    "Same input": true,
+    "Receipt": true
+   }
+  },
+  {
+   "provider": "SiliconFlow",
+   "result": "excluded",
+   "reason": "Reliable: completed requests in 3 of the previous 10 windows, at least 8 of the last 10 needed",
+   "measured": {
+    "tag": "siliconflow/fp8",
+    "requests": 3,
+    "completed": 3,
+    "discount": "0",
+    "reliability": "3 of 10",
+    "first_token_s": 0.94,
+    "tokens_per_second": 135.2,
+    "input_tokens": 7619,
+    "receipt_vs_listed_percent": "0.00",
+    "paid_output": "0.3000",
+    "paid_input": "0.0750"
+   },
+   "tests": {
+    "Listed": true,
+    "Reliable": false,
+    "Complete": true,
+    "Correct": true,
+    "Clean": true,
+    "Fast enough": true,
+    "Same input": true,
+    "Receipt": true
+   }
+  },
+  {
+   "provider": "StepFun",
+   "result": "excluded",
+   "reason": "Reliable: completed requests in 5 of the previous 10 windows, at least 8 of the last 10 needed",
+   "measured": {
+    "tag": "stepfun/fp8",
+    "requests": 3,
+    "completed": 3,
+    "discount": "0.75",
+    "reliability": "5 of 10",
+    "first_token_s": 0.68,
+    "tokens_per_second": 197.1,
+    "input_tokens": 7619,
+    "receipt_vs_listed_percent": "0.00",
+    "paid_output": "0.3000",
+    "paid_input": "0.0750"
+   },
+   "tests": {
+    "Listed": true,
+    "Reliable": false,
+    "Complete": true,
+    "Correct": true,
+    "Clean": true,
+    "Fast enough": true,
+    "Same input": true,
+    "Receipt": true
+   }
+  },
+  {
+   "provider": "StreamLake",
+   "result": "excluded",
+   "reason": "Reliable: completed requests in 5 of the previous 10 windows, at least 8 of the last 10 needed",
+   "measured": {
+    "tag": "streamlake/fp8",
+    "requests": 3,
+    "completed": 3,
+    "discount": "0.6",
+    "reliability": "5 of 10",
+    "first_token_s": 2.72,
+    "tokens_per_second": 72.5,
+    "input_tokens": 7616,
+    "receipt_vs_listed_percent": "-37.50",
+    "paid_output": "0.3000",
+    "paid_input": "0.0750"
+   },
+   "tests": {
+    "Listed": true,
+    "Reliable": false,
+    "Complete": true,
+    "Correct": true,
+    "Clean": true,
+    "Fast enough": true,
+    "Same input": true,
+    "Receipt": false
+   }
+  },
+  {
+   "provider": "Tenstorrent",
+   "result": "excluded",
+   "reason": "Reliable: completed requests in 4 of the previous 10 windows, at least 8 of the last 10 needed",
+   "measured": {
+    "tag": "tenstorrent/fp8",
+    "requests": 3,
+    "completed": 3,
+    "discount": "0",
+    "reliability": "4 of 10",
+    "first_token_s": 0.91,
+    "tokens_per_second": 70.3,
+    "input_tokens": 7620,
+    "receipt_vs_listed_percent": "0.00",
+    "paid_output": "0.3000",
+    "paid_input": "0.1000"
+   },
+   "tests": {
+    "Listed": true,
+    "Reliable": false,
+    "Complete": true,
+    "Correct": true,
+    "Clean": true,
+    "Fast enough": true,
+    "Same input": true,
+    "Receipt": true
+   }
+  },
+  {
+   "provider": "Venice",
+   "result": "excluded",
+   "reason": "Reliable: completed requests in 2 of the previous 10 windows, at least 8 of the last 10 needed",
+   "measured": {
+    "tag": "venice/fp8",
+    "requests": 3,
+    "completed": 3,
+    "discount": "0.25",
+    "reliability": "2 of 10",
+    "first_token_s": 1.0,
+    "tokens_per_second": 85.4,
+    "input_tokens": 7618,
+    "receipt_vs_listed_percent": "0.00",
+    "paid_output": "0.4500",
+    "paid_input": "0.1125"
+   },
+   "tests": {
+    "Listed": true,
+    "Reliable": false,
+    "Complete": true,
+    "Correct": true,
+    "Clean": true,
+    "Fast enough": true,
+    "Same input": true,
+    "Receipt": true
+   }
+  }
+ ],
+ "rollover": null,
+ "limits": {
+  "max_first_token_seconds": 3.0,
+  "min_output_tokens_per_second": 30
+ },
+ "evidence": {
+  "probe_commit": "d33040aaaf2ed9a1ca86ece6005ef7030453def8",
+  "prompt_sha256": "140afc12e0c154fd2cb843197da5d3bc673c9e1cea6e0585236b2f41a2a8b24a",
+  "fingerprints": "data/hashes/probes/2026-12-23.sha256"
+ }
+}

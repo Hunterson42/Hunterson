@@ -153,6 +153,20 @@ footer.site-foot p { max-width: 80ch; }
 footer.site-foot .foot-links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .notice.note { background: var(--surface); color: var(--ink); border: 1px solid var(--rule-strong); }
 
+/* Notes: one line above the price, the notes below it, each collapsed to its title and date. */
+.notes-line { margin-top: 14px; font-size: 15px; color: var(--ink-2); }
+.notes-line a { color: var(--ink); font-weight: 600; }
+.notes { display: grid; gap: 8px; }
+details.note { background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 4px; padding: 10px 14px; font-size: 15px; scroll-margin-top: 12px; }
+details.note summary { cursor: pointer; color: var(--ink); font-weight: 600; }
+details.note summary::marker { color: var(--muted); }
+details.note .note-date { font-weight: 400; color: var(--muted); margin-left: 4px; white-space: nowrap; }
+details.note p { margin-top: 8px; color: var(--ink); }
+details.note .note-link, .notes-all { font-size: 14px; }
+.note-entry { display: grid; gap: 8px; scroll-margin-top: 12px; }
+.note-entry .note-meta { font-size: 15px; color: var(--muted); }
+@media print { details.note::details-content { content-visibility: visible; } }
+
 /* The about page */
 .prose { max-width: 70ch; display: grid; gap: 14px; padding: 36px 0 0; }
 .prose h1 { font-size: 30px; font-weight: 600; }
