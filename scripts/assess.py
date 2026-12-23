@@ -286,10 +286,30 @@ def window_for(root, day):
 
 # One request --------------------------------------------------------------
 
+def _counted(n):
+    """True for a token count of one or more."""
+    return isinstance(n, (int, float)) and not isinstance(n, bool) and n > 0
+
+
 def completed(rec):
+    """A request is completed when it returns a reply with the provider's token counts
+    (methodology, section 7). A reply that counts no input tokens or no output tokens
+    delivered nothing that can be measured or priced, and is not completed (selection
+    record, rule 1.27): a provider's content filter can stop a reply before it starts
+    and report zero of both, and the receipt's price per token cannot be read from it."""
     u = rec.get("usage") or {}
     return (rec.get("http_status") == 200 and not rec.get("error")
-            and u.get("prompt_tokens") is not None and u.get("completion_tokens") is not None)
+            and _counted(u.get("prompt_tokens")) and _counted(u.get("completion_tokens")))
+
+
+def incomplete_reason(rec):
+    """Why a request did not complete, in a few words."""
+    if rec.get("error"):
+        return rec["error"]
+    u = rec.get("usage") or {}
+    if u.get("prompt_tokens") is not None and u.get("completion_tokens") is not None:
+        return "no tokens counted"
+    return "no token counts"
 
 
 def reply(rec):
@@ -379,7 +399,7 @@ def test_provider(cp, provider, recs, ctx):
 
     # 3. Complete.
     rounds = ctx["rounds"]
-    errors = sorted({short(r.get("error") or "no token counts", 40) for r in recs if not completed(r)})
+    errors = sorted({short(incomplete_reason(r), 40) for r in recs if not completed(r)})
     why = f"Complete: {len(done)} of {rounds} requests completed"
     if errors:
         why += " (" + "; ".join(errors) + ")"
@@ -459,6 +479,8 @@ def test_provider(cp, provider, recs, ctx):
         if cin is None or cout is None or total is None:
             wrong = wrong or "Receipt: the receipt does not split the cost of input and output"
             continue
+        if not (_counted(u.get("prompt_tokens")) and _counted(u.get("completion_tokens"))):
+            continue  # never reached: such a reply is not completed (rule 1.27)
         paid_in.append(cin / u["prompt_tokens"])
         paid_out.append(cout / u["completion_tokens"])
         pin, pout = price_in_force(listed, parse_time(r["started_utc"]), u.get("prompt_tokens"))

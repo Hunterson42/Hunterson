@@ -795,6 +795,16 @@ Decided on 15 December 2026 (D61), settling open item 14. Section 4.5 of the met
 - **If version 1.1 does not take effect.** If methodology 1.1 does not take effect on 11 January 2027, or takes effect without the checkpoint as a member, this rule lapses that day: a run the checkpoint has completed and still holds on that day's census starts a change of reference under section 4.5, declared under rule 1.21 with the period from the next assessment day.
 - **Where it applies.** DeepSeek V4.1-Flash-1214 led V4.1-Flash 11 to 9 on the census of 15 December, day 1 of 20 (rule 1.24); leading every census day, it completes 20 on Sunday 3 January 2027. Its run starts no change. A site note dated 16 December says so, and that because 1214 joins the family the figure on 11 January may differ from 1017's own, unlike the expectation in the note of 11 December. Nothing assessed or published changes.
 
+### 1.27 A reply that counts no tokens is not completed, 23 December 2026
+
+Decided on 23 December 2026 (D63). Section 7 of the methodology counts a request as completed when it returns a reply with the provider's count of tokens. It does not say what a count of zero is. Settled here before any window has met one, so that it is not decided with a day's figure in view.
+
+- **The rule.** A reply whose usage counts zero input tokens or zero output tokens is read as having no count, and so as not completed, exactly as a reply with no count at all. It is listed under the Complete test as "no tokens counted", and it gives no credit towards the Reliable test.
+- **Why.** Every request sends the frozen test piece, about 7,613 input tokens, and asks for 500 output tokens, so a count of zero describes no reply that was delivered and no price that can be read. Counted as completed, such a reply had its price per token read by dividing the receipt by the count, and the assessor stopped: in a window, that would stop the day's assessment and publication. Read as no count, it is excluded by the test that already deals with replies that do not arrive.
+- **The evidence.** Three replies in the off-window readings, which never enter the assessment: on 19 November AtlasCloud returned a full reply on 1017 with zero input tokens counted; on 20 December at 14:05 and on 22 December at 11:15 StepFun's content filter stopped the test piece on 1214 and on 1017 before any reply began, with zero input and zero output tokens counted, nothing charged, and the reason `content_filter`. The report of each of the last two stopped on a division by zero. No window holds such a reply.
+- **What changes.** Nothing assessed or published. Every window from 15 October to 22 December was worked out again under the rule: all 150 assessment files are the same as under the assessor before it, and the 113 from launch on 3 November are the same as those published, apart from the times they were written. Off-window reports now run, StepFun counting 2 of 3 requests on 20 December.
+- **Where it is written.** `scripts/assess.py`, in `completed`, used by the assessor and by the thinking readings; a site note dated 24 December says so. A sentence making the reading explicit in section 7 is proposed at the next change to the methodology (open item 15).
+
 ---
 
 ## 2. Daily tracking
@@ -1412,6 +1422,9 @@ The ambiguity of bare `fp4` is a live problem for gpt-oss, whose native format i
 14. Settled 15 December: a run that DeepSeek V4.1-Flash-1214 completes before
     11 January 2027, when rule 1.23 makes it a member of the reference's family,
     starts no change of reference (rule 1.26, D61)
+15. At the next change to the methodology, write rule 1.27's reading into
+    section 7: a reply that counts zero input or zero output tokens is not
+    completed
 
 ---
 

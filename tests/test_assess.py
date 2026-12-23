@@ -83,6 +83,18 @@ def request(day, provider, rnd, s):
         usage["cost_details"] = {"upstream_inference_prompt_cost": float(cin),
                                  "upstream_inference_completions_cost": float(cout)}
     rec["usage"] = usage
+    if rnd in s.get("zero_rounds", ()):
+        # A provider's content filter stops the reply before it starts: no text,
+        # zero tokens counted and nothing charged, as StepFun on 20 December 2026.
+        rec.update({"chunks": [], "first_token_s": None, "finish_reason": "content_filter"})
+        rec["usage"] = {"prompt_tokens": 0, "completion_tokens": 0, "cost": 0,
+                        "completion_tokens_details": {"reasoning_tokens": 0},
+                        "prompt_tokens_details": {"cached_tokens": 0},
+                        "cost_details": {"upstream_inference_prompt_cost": 0,
+                                         "upstream_inference_completions_cost": 0}}
+    if rnd in s.get("no_input_rounds", ()):
+        # A full reply whose usage counts no input tokens, as on 19 November 2026.
+        rec["usage"]["prompt_tokens"] = 0
     return rec
 
 
@@ -223,6 +235,45 @@ class AssessTests(unittest.TestCase):
         self.assertEqual(self.result(self.days[8])["contributors"], 6)
         # The figure is the six good providers' alone.
         self.assertEqual(self.result(self.days[8])["price"]["output"], "0.6500")
+
+    def test_a_reply_that_counts_no_tokens_is_not_completed(self):
+        # Rule 1.27: a reply counting no input or no output tokens is not completed,
+        # so it can never stop the assessment by a division by its count.
+        base = request(self.days[0], "Good0", 1, spec())
+        self.assertTrue(assess.completed(base))
+        for prompt_tokens, completion_tokens in ((0, 0), (0, 500), (7613, 0), (None, 500)):
+            rec = json.loads(json.dumps(base))
+            rec["usage"]["prompt_tokens"], rec["usage"]["completion_tokens"] = prompt_tokens, completion_tokens
+            self.assertFalse(assess.completed(rec), (prompt_tokens, completion_tokens))
+        provs = {n: spec(str(o), str(i)) for n, (o, i) in GOOD.items()}
+        provs.update({"Filtered once": spec("0.60", "0.12", zero_rounds=(3,)),
+                      "Filtered twice": spec(zero_rounds=(1, 2)),
+                      "No input count": spec(no_input_rounds=(1, 2))})
+        self.history(8, provs)
+        make_window(self.root, self.days[8], provs)
+        self.run_all(self.days[8])
+        r = self.result(self.days[8])
+        by = {p["provider"]: p for p in r["providers"]}
+        self.assertIsNone(by["Filtered once"].get("reason"))
+        self.assertEqual(by["Filtered once"]["result"], "contributor")
+        self.assertEqual(by["Filtered once"]["measured"]["completed"], 2)
+        self.assertEqual(by["Filtered twice"]["reason"], "Complete: 1 of 3 requests completed (no tokens counted)")
+        self.assertEqual(by["No input count"]["reason"], "Complete: 1 of 3 requests completed (no tokens counted)")
+        self.assertEqual(r["contributors"], 7)
+
+    def test_a_reliability_record_needs_a_counted_reply(self):
+        # A window in which every reply counted no tokens is not a completed window.
+        provs = {n: spec(str(o), str(i)) for n, (o, i) in GOOD.items()}
+        filtered = dict(provs, Late=spec(zero_rounds=(1, 2, 3)))
+        for day in self.days[:3]:
+            make_window(self.root, day, filtered)
+        for day in self.days[3:8]:
+            make_window(self.root, day, dict(provs, Late=spec()))
+        make_window(self.root, self.days[8], dict(provs, Late=spec()))
+        self.run_all(self.days[8])
+        late = {p["provider"]: p for p in self.result(self.days[8])["providers"]}["Late"]
+        self.assertEqual(late["reason"], "Reliable: completed requests in 5 of the previous 8 windows, "
+                                         "at least 8 of the last 10 needed")
 
     def test_first_failure_is_the_reason(self):
         provs = {n: spec(str(o), str(i)) for n, (o, i) in GOOD.items()}
