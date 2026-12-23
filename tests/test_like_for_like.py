@@ -110,9 +110,10 @@ class SiteTests(unittest.TestCase):
         shutil.rmtree(cls.tmp)
 
     def test_pages_already_written_are_unchanged(self):
+        # The day pages, which are written once; the archive beside them is rewritten daily.
         for day in sorted(os.listdir(os.path.join(ROOT, "docs", "standard"))):
             old = os.path.join(ROOT, "docs", "standard", day, "index.html")
-            if os.path.isfile(old):
+            if os.path.isfile(old) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
                 with open(old, encoding="utf-8") as a, open(os.path.join(self.out, "standard", day, "index.html"), encoding="utf-8") as b:
                     self.assertEqual(a.read(), b.read(), day)
 

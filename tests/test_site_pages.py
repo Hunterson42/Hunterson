@@ -72,6 +72,85 @@ class SiteNotesTests(unittest.TestCase):
             self.assertNotIn((day.month, day.day), ((12, 25), (1, 1)), n["date"])
 
 
+class NotesLayoutTests(unittest.TestCase):
+    """Notes sit below the price, each collapsed to its title and date, with one line above the price
+    saying they are there; a note dated the page's own day is open. Notices that change how the day's
+    figure is read stay above the price. Every note is on the notes page, in full."""
+
+    @classmethod
+    def setUpClass(cls):
+        import json
+        import shutil
+        import tempfile
+        cls.tmp = tempfile.mkdtemp()
+        cls.out = os.path.join(cls.tmp, "site")
+        shutil.copytree(os.path.join(ROOT, "docs"), cls.out)
+        assess = os.path.join(ROOT, "data", "assessments")
+        days = sorted(d for d in os.listdir(assess) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d))
+        cls.last = days[-1]
+        cls.notes = [{"date": days[-3], "grade": "standard", "title": "An older note", "text": "Older."},
+                     {"date": cls.last, "grade": "standard", "title": "A note of the day", "text": "Today."},
+                     {"date": "2099-01-05", "grade": "standard", "title": "A note not yet due", "text": "Later."}]
+        publish.build(assess, cls.out, notes=cls.notes)
+        cls.home = open(os.path.join(cls.out, "index.html"), encoding="utf-8").read()
+        cls.notes_page = open(os.path.join(cls.out, "notes", "index.html"), encoding="utf-8").read()
+
+    @classmethod
+    def tearDownClass(cls):
+        import shutil
+        shutil.rmtree(cls.tmp)
+
+    def test_the_price_comes_before_the_notes(self):
+        above, below = self.home.split('class="fix-date"', 1)
+        self.assertNotIn("<details", above)
+        self.assertIn('<p class="notes-line">New note today: <a href="#notes">A note of the day</a>, below the price, '
+                      'with one earlier note.</p>', above)
+        self.assertLess(below.index('<details class="note"'), below.index('class="about"'))
+        self.assertLess(below.index("A note of the day"), below.index("An older note"))   # newest first
+
+    def test_only_the_note_of_the_day_is_open(self):
+        opened = re.findall(r'<details class="note" id="([^"]+)" open>', self.home)
+        self.assertEqual(opened, [publish.note_anchor(self.notes[1])])
+        self.assertIn('<details class="note" id="%s">' % publish.note_anchor(self.notes[0]), self.home)
+        self.assertNotIn("A note not yet due", self.home)
+
+    def test_status_notices_stay_above_the_price(self):
+        above = self.home.split('class="fix-date"', 1)[0]
+        if publish.parallel(publish.load(os.path.join(ROOT, "data", "assessments"))["standard"][-1]):
+            self.assertIn('<p class="notice" role="note">The reference is changing.', above)
+        self.assertEqual(publish.notes_line([], {"key": "standard"}, "2026-12-01", "grade"), "")
+        self.assertEqual(publish.notes_html([], {"key": "standard"}, "2026-12-01", "grade"), "")
+
+    def test_the_line_above_the_price_when_no_note_is_new(self):
+        g = {"key": "standard"}
+        one = [{"date": "2026-12-16", "grade": "standard", "title": "T", "text": "X."}]
+        self.assertEqual(publish.notes_line(one, g, "2026-12-22", "grade"),
+                         '<p class="notes-line">Note: <a href="#notes">T</a>, 16 December, below the price.</p>')
+        two = one + [{"date": "2026-12-11", "grade": "standard", "title": "U", "text": "Y."}]
+        self.assertEqual(publish.notes_line(two, g, "2026-12-22", "grade"),
+                         '<p class="notes-line">Notes: <a href="#notes">T</a>, 16 December, and 1 more, below the price.</p>')
+
+    def test_the_notes_page_has_every_note_due_in_full(self):
+        for n in self.notes[:2]:
+            a = publish.note_anchor(n)
+            self.assertIn('<section class="note-entry" id="%s"' % a, self.notes_page)
+            self.assertIn(n["text"], self.notes_page)
+            self.assertIn('href="../notes/#%s"' % a, self.home.replace('href="notes/#', 'href="../notes/#'))
+        self.assertIn('href="../standard/%s/">The figures that day</a>' % self.last, self.notes_page)
+        self.assertNotIn("A note not yet due", self.notes_page)
+        self.assertIn("https://hunterson.org/notes/", open(os.path.join(self.out, "sitemap.xml")).read())
+        self.assertIn('<a href="../notes/">Notes</a>', publish.foot_links_html("../"))
+        self.assertNotRegex(self.notes_page, "[\u2013\u2014]")
+
+    def test_pages_already_written_keep_their_notes_where_they_were(self):
+        for day in sorted(os.listdir(os.path.join(ROOT, "docs", "standard"))):
+            old = os.path.join(ROOT, "docs", "standard", day, "index.html")
+            if os.path.isfile(old) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+                with open(old, encoding="utf-8") as a, open(os.path.join(self.out, "standard", day, "index.html"),
+                                                            encoding="utf-8") as b:
+                    self.assertEqual(a.read(), b.read(), day)
+
+
 class CitePageTests(unittest.TestCase):
     """The citation kit (twelve-month strategy, phase 1): one page with everything a writer needs to cite a
     figure, built each day from the latest assessment, and linked from the menu and from each day's line."""

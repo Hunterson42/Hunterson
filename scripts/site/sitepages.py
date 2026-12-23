@@ -11,6 +11,8 @@ beside the price pages, so that a reader never has to leave hunterson.org.
                               from the README
     data/                     what the downloads hold, and how to cite a figure
     GRADE/archive/            every assessment day of a live grade, by month
+    notes/                    every note from site_notes.json, newest first, in full, each at a
+                              permanent anchor; a note dated after the latest assessment waits
     404.html                  the page for an address that does not exist
     cite/index.html           how to cite a figure: the line to paste, a reference for a paper, the
                               addresses, the licence in one line, and the sign-up for the monthly report
@@ -282,6 +284,35 @@ def archive(P, opts, template, out_dir, days, g):
     return [g["key"] + "/archive/"]
 
 
+def notes_page(P, opts, template, out_dir, by_grade, home_key):
+    """Every note published on the pages, newest first, in full. A note shows here from the date it
+    carries, as on the latest page: one dated after the latest assessment waits for that day."""
+    pages = {(k, d["date"]) for k, days in by_grade.items() for d in days if d["status"] != "shadow"}
+    last = max((day for _, day in pages), default=None)
+    shown = sorted((n for n in opts.get("notes") or []
+                    if last and n.get("date") and n["date"] <= last and n.get("grade", home_key) in by_grade),
+                   key=lambda n: n["date"], reverse=True)
+    parts = ["<h1>Notes</h1>", "<p>Every note published with the figures, newest first. A note says something a "
+             "reader needs in order to read them, such as a change to the rules, a day without a figure, or a change "
+             "in what is assessed. Each is shown on the permanent page of its date and, for 30 days, below the latest "
+             "price. A published note is never changed; a correction is a new note.</p>"]
+    for n in shown:
+        key = n.get("grade", home_key)
+        a = P.note_anchor(n)
+        link = (' <a href="../%s/%s/">The figures that day</a>' % (key, n["date"])) if (key, n["date"]) in pages else ""
+        parts.append('<section class="note-entry" id="%s" aria-labelledby="%s-h">\n<h2 id="%s-h">%s</h2>\n'
+                     '<p class="note-meta">%s, %s.%s</p>\n<p>%s</p>\n</section>'
+                     % (a, a, a, e(n.get("title", "Note")), e(P.weekday_date(n["date"])), e(P.grade(key)["name"]),
+                        link, e(n.get("text", ""))))
+    if not shown:
+        parts.append("<p>No note has been published yet.</p>")
+    P.write(os.path.join(out_dir, "notes", "index.html"),
+            page(P, opts, template, "../", "Notes, Hunterson",
+                 "Every note published with Hunterson's figures, newest first, in full.",
+                 "\n".join(parts), "notes/"), False, opts["preview"])
+    return ["notes/"]
+
+
 def not_found(P, opts, template, out_dir, g):
     body = ("<h1>Page not found</h1>\n<p>There is no page at this address. It may be mistyped, or the page may never "
             "have existed: every day's price has a permanent address of the form "
@@ -446,6 +477,7 @@ def build(P, opts, out_dir, docs_root, by_grade, home_key, columns):
     latest = latest_json(P, opts, out_dir, by_grade[home_key], g)
     paths += data_page(P, opts, template, out_dir, columns, latest, g)
     paths += cite_page(P, opts, template, out_dir, by_grade[home_key], g)
+    paths += notes_page(P, opts, template, out_dir, by_grade, home_key)
     for key, days in by_grade.items():
         gk = P.grade(key)
         paths += archive(P, opts, template, out_dir, days, gk)

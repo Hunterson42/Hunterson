@@ -12,7 +12,12 @@ information (decision D40).
 
 The headline is the input and the output price together, with the blend
 beneath (decision D49). Notes for the site, such as the stale-reference note
-(D40, tripwire 11), are read from site_notes.json. If oversight has not been
+(D40, tripwire 11), are read from site_notes.json. They sit below the price,
+each collapsed to its title and date, with one line above the price saying
+they are there; a note dated the page's own day is open. Notices that change
+how the day's figure is read, such as the parallel period or a suspension,
+stay above the price. Every note is also on the notes page, notes/, in full.
+If oversight has not been
 confirmed within 45 days, publication is suspended (decision D50, see
 oversight.py and CONTINUITY.md).
 
@@ -78,7 +83,7 @@ DOCS_ROOT = os.path.dirname(os.path.dirname(HERE))      # the repository, for ME
 NAV = [("", "Price"), ("methodology/", "Methodology"), ("census/", "Census"), ("data/", "Data"), ("cite/", "Cite"),
        ("about/", "About")]
 FOOT = [("about/", "About"), ("methodology/", "Methodology"), ("evidence/", "Evidence"),
-        ("conflicts/", "Interests and conflicts"), ("continuity/", "Continuity"), ("iosco/", "IOSCO statement"),
+        ("notes/", "Notes"), ("conflicts/", "Interests and conflicts"), ("continuity/", "Continuity"), ("iosco/", "IOSCO statement"),
         ("licence/", "Licence"), (REPO_HOME, "Source code")]
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
           "September", "October", "November", "December"]
@@ -719,9 +724,9 @@ def incoming_html(day, before=None):
     return summary, table
 
 
-def notes_html(notes, g, day_date, kind):
-    """Notes for the site, from site_notes.json: on a day page, those dated that day;
-    on the grade's latest page, those from the previous 30 days."""
+def notes_for(notes, g, day_date, kind):
+    """The notes a page shows, newest first: on a day page, those dated that day; on the
+    grade's latest page, those from the previous 30 days."""
     out = []
     for n in notes or []:
         if n.get("grade", g["key"]) != g["key"]:
@@ -731,8 +736,48 @@ def notes_html(notes, g, day_date, kind):
             continue
         if kind != "day" and not (nd and 0 <= (d_of(day_date) - d_of(nd)).days <= 30):
             continue
-        out.append('<p class="notice note" role="note"><strong>%s.</strong> %s</p>' % (e(n.get("title", "Note")), e(n.get("text", ""))))
-    return "\n".join(out)
+        out.append(n)
+    return sorted(out, key=lambda n: n.get("date") or "", reverse=True)
+
+
+def note_anchor(n):
+    """A note's permanent anchor, the same on every page: its date and its title."""
+    return "note-%s-%s" % (n.get("date") or "", re.sub(r"[^a-z0-9]+", "-", (n.get("title") or "note").lower()).strip("-"))
+
+
+def notes_html(notes, g, day_date, kind, root=""):
+    """The page's notes, below the price, newest first, each collapsed to its title and date and
+    opened with a tap; a note dated the page's own day is open. Empty when there are none."""
+    shown = notes_for(notes, g, day_date, kind)
+    if not shown:
+        return ""
+    items = []
+    for n in shown:
+        a = note_anchor(n)
+        items.append('    <details class="note" id="%s"%s><summary><span class="note-title">%s</span> '
+                     '<span class="note-date">%s</span></summary>\n      <p>%s</p>\n'
+                     '      <p class="note-link"><a href="%snotes/#%s">Permanent link to this note</a></p>\n    </details>'
+                     % (a, " open" if n.get("date") == day_date else "", e(n.get("title", "Note")),
+                        e(day_month(n["date"])), e(n.get("text", "")), root, a))
+    return ('<section class="block notes" id="notes" aria-labelledby="notes-h">\n    <h2 id="notes-h">%s</h2>\n%s\n'
+            '    <p class="notes-all"><a href="%snotes/">Every note</a></p>\n  </section>'
+            % ("Note" if len(shown) == 1 else "Notes", "\n".join(items), root))
+
+
+def notes_line(notes, g, day_date, kind):
+    """One line above the price, saying the page has notes below it, and naming the newest."""
+    shown = notes_for(notes, g, day_date, kind)
+    if not shown:
+        return ""
+    n, more = shown[0], len(shown) - 1
+    title = '<a href="#notes">%s</a>' % e(n.get("title", "Note"))
+    if n.get("date") == day_date:
+        text = "New note today: %s, below the price%s." % (
+            title, "" if not more else ", with %s" % ("one earlier note" if more == 1 else "%d earlier notes" % more))
+    else:
+        text = "%s: %s, %s%s, below the price." % ("Note" if not more else "Notes", title, e(day_month(n["date"])),
+                                                     "" if not more else ", and %d more" % more)
+    return '<p class="notes-line">%s</p>' % text
 
 
 def methodology_line(version, root, opts):
@@ -781,9 +826,6 @@ def page(days, idx, kind, opts, template, g):
                    % (long_date(opts["last_confirmed"]), long_date(opts["suspended_since"]), root + "continuity/"))
     if parallel(day):
         notice += "\n" + period_notice(day, root)
-    notes = notes_html(opts.get("notes"), g, day["date"], kind)
-    if notes:
-        notice += "\n" + notes
     date_line = weekday_date(day["date"])
     if day.get("published_utc") and day["status"] == "published":
         date_line += ", published %s UTC" % day["published_utc"][11:16]
@@ -803,6 +845,8 @@ def page(days, idx, kind, opts, template, g):
         "archive_url": e("%s%s/archive/" % (root, g["key"])), "foot_links": foot_links_html(root),
         "methodology_line": methodology_line(day.get("methodology_version"), root, opts),
         "notice": notice, "date_long": e(long_date(day["date"])), "date_line": e(date_line),
+        "notes_line": notes_line(opts.get("notes"), g, day["date"], kind),
+        "notes": notes_html(opts.get("notes"), g, day["date"], kind, root),
         "figure": fig, "unit_line": unit, "change": change_and_moved_html(days, idx, prev, g).replace("{{root}}", root), "cite": cite,
         "record": record_html(day), "about": about,
         "challenger": incoming_html(day, day_before(days, idx))[0] if day.get("incoming") else challenger_html(day, g),
