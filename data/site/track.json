@@ -1,8 +1,8 @@
 {
  "schema_version": 1,
- "generated_utc": "2026-12-25T06:18:44Z",
+ "generated_utc": "2026-12-26T06:19:06Z",
  "first_day": "2026-09-11",
- "latest_day": "2026-12-25",
+ "latest_day": "2026-12-26",
  "days": [
   "2026-09-11",
   "2026-09-12",
@@ -109,7 +109,8 @@
   "2026-12-22",
   "2026-12-23",
   "2026-12-24",
-  "2026-12-25"
+  "2026-12-25",
+  "2026-12-26"
  ],
  "stickiness_days": 20,
  "grades": [
@@ -231,7 +232,8 @@
       7,
       7,
       7,
-      7
+      7,
+      8
      ],
      "all": [
       9,
@@ -339,7 +341,8 @@
       18,
       18,
       18,
-      18
+      18,
+      19
      ],
      "stickiness": null,
      "thinking_optional": true
@@ -456,7 +459,8 @@
       17,
       18,
       18,
-      17
+      17,
+      18
      ],
      "all": [
       null,
@@ -564,11 +568,12 @@
       40,
       41,
       41,
-      39
+      39,
+      40
      ],
      "stickiness": {
-      "state": "ROLLOVER TRIGGERED, 51 consecutive days",
-      "streak": 51
+      "state": "ROLLOVER TRIGGERED, 52 consecutive days",
+      "streak": 52
      },
      "thinking_optional": true
     },
@@ -684,7 +689,8 @@
       19,
       19,
       20,
-      21
+      21,
+      23
      ],
      "all": [
       null,
@@ -792,11 +798,12 @@
       45,
       44,
       46,
-      48
+      48,
+      50
      ],
      "stickiness": {
-      "state": "leading 11 of 20 consecutive days; no change of reference: a member of the DeepSeek V4.1-Flash family from 11 January 2027 (rule 1.26)",
-      "streak": 11
+      "state": "leading 12 of 20 consecutive days; no change of reference: a member of the DeepSeek V4.1-Flash family from 11 January 2027 (rule 1.26)",
+      "streak": 12
      },
      "thinking_optional": true
     },
@@ -912,6 +919,7 @@
       9,
       10,
       10,
+      10,
       10
      ],
      "all": [
@@ -1020,11 +1028,12 @@
       35,
       36,
       35,
-      35
+      35,
+      34
      ],
      "stickiness": {
-      "state": "not eligible, thinking mandatory (leading 4 days)",
-      "streak": 4
+      "state": "not eligible, thinking mandatory (leading 5 days)",
+      "streak": 5
      },
      "thinking_optional": false
     },
@@ -1130,6 +1139,7 @@
       9,
       9,
       9,
+      8,
       8,
       8,
       8,
@@ -1248,11 +1258,12 @@
       14,
       13,
       13,
+      13,
       13
      ],
      "stickiness": {
-      "state": "leading 4 of 20 consecutive days",
-      "streak": 4
+      "state": "not leading",
+      "streak": 0
      },
      "thinking_optional": true
     },
@@ -1369,6 +1380,7 @@
       7,
       7,
       7,
+      6,
       6
      ],
      "all": [
@@ -1477,6 +1489,7 @@
       16,
       16,
       16,
+      15,
       15
      ],
      "stickiness": {
@@ -1597,6 +1610,7 @@
       7,
       8,
       7,
+      7,
       7
      ],
      "all": [
@@ -1705,6 +1719,7 @@
       8,
       9,
       8,
+      8,
       8
      ],
      "stickiness": {
@@ -1808,6 +1823,7 @@
       4,
       4,
       4,
+      3,
       3,
       3,
       3,
@@ -1933,6 +1949,7 @@
       16,
       17,
       16,
+      16,
       16
      ],
      "stickiness": {
@@ -2040,6 +2057,7 @@
       7,
       7,
       7,
+      6,
       6,
       6,
       6,
@@ -2161,7 +2179,8 @@
       7,
       7,
       7,
-      7
+      7,
+      8
      ],
      "stickiness": {
       "state": "not leading",
@@ -2176,6 +2195,7 @@
       "bf16"
      ],
      "qualifying": [
+      0,
       0,
       0,
       0,
@@ -2389,6 +2409,7 @@
       5,
       5,
       4,
+      4,
       4
      ],
      "stickiness": {
@@ -2509,6 +2530,7 @@
       3,
       3,
       4,
+      4,
       4
      ],
      "all": [
@@ -2617,6 +2639,7 @@
       3,
       4,
       5,
+      5,
       5
      ],
      "stickiness": {
@@ -2703,6 +2726,7 @@
       4,
       4,
       4,
+      2,
       2,
       2,
       2,
@@ -2845,6 +2869,7 @@
       4,
       4,
       4,
+      4,
       4
      ],
      "stickiness": {
@@ -2966,6 +2991,7 @@
       1,
       1,
       1,
+      1,
       1
      ],
      "all": [
@@ -3074,6 +3100,7 @@
       10,
       10,
       10,
+      11,
       11
      ],
      "stickiness": {
@@ -3194,6 +3221,7 @@
       1,
       1,
       1,
+      1,
       1
      ],
      "all": [
@@ -3302,6 +3330,7 @@
       9,
       9,
       9,
+      8,
       8
      ],
      "stickiness": {
@@ -3423,6 +3452,7 @@
       5,
       5,
       5,
+      5,
       5
      ],
      "all": [
@@ -3499,6 +3529,7 @@
       10,
       10,
       10,
+      9,
       9,
       9,
       9,
@@ -3652,7 +3683,8 @@
       9,
       9,
       9,
-      9
+      9,
+      10
      ],
      "all": [
       null,
@@ -3760,11 +3792,12 @@
       15,
       15,
       16,
-      16
+      16,
+      17
      ],
      "stickiness": {
-      "state": "leading 7 of 20 consecutive days",
-      "streak": 7
+      "state": "leading 8 of 20 consecutive days",
+      "streak": 8
      },
      "thinking_optional": true
     }
@@ -3888,7 +3921,8 @@
       7,
       7,
       6,
-      6
+      6,
+      7
      ],
      "all": [
       24,
@@ -3996,7 +4030,8 @@
       16,
       15,
       14,
-      14
+      14,
+      15
      ],
      "stickiness": null,
      "thinking_optional": true
@@ -4113,6 +4148,7 @@
       7,
       6,
       6,
+      5,
       5
      ],
      "all": [
@@ -4221,7 +4257,8 @@
       33,
       32,
       32,
-      29
+      29,
+      30
      ],
      "stickiness": {
       "state": "not eligible, thinking mandatory",
@@ -4341,6 +4378,7 @@
       7,
       7,
       7,
+      6,
       6
      ],
      "all": [
@@ -4449,7 +4487,8 @@
       15,
       15,
       14,
-      12
+      12,
+      13
      ],
      "stickiness": {
       "state": "not leading",
@@ -4569,6 +4608,7 @@
       2,
       2,
       2,
+      2,
       2
      ],
      "all": [
@@ -4669,6 +4709,7 @@
       8,
       8,
       8,
+      9,
       9,
       9,
       9,
@@ -4797,6 +4838,7 @@
       5,
       5,
       5,
+      5,
       5
      ],
      "all": [
@@ -4899,6 +4941,7 @@
       6,
       6,
       6,
+      5,
       5,
       5,
       5,
@@ -5025,6 +5068,7 @@
       3,
       3,
       3,
+      3,
       3
      ],
      "all": [
@@ -5127,6 +5171,7 @@
       5,
       5,
       5,
+      4,
       4,
       4,
       4,
@@ -5253,6 +5298,7 @@
       5,
       5,
       4,
+      4,
       4
      ],
      "all": [
@@ -5361,7 +5407,8 @@
       7,
       7,
       6,
-      6
+      6,
+      7
      ],
      "stickiness": {
       "state": "not leading",
@@ -5481,6 +5528,7 @@
       3,
       3,
       3,
+      3,
       3
      ],
      "all": [
@@ -5572,6 +5620,7 @@
       5,
       4,
       5,
+      4,
       4,
       4,
       4,
@@ -5709,6 +5758,7 @@
       2,
       2,
       2,
+      2,
       2
      ],
      "all": [
@@ -5817,6 +5867,7 @@
       6,
       6,
       6,
+      6,
       6
      ],
      "stickiness": {
@@ -5914,6 +5965,7 @@
       1,
       0,
       0,
+      1,
       1,
       1,
       1,
@@ -6045,6 +6097,7 @@
       19,
       20,
       19,
+      19,
       19
      ],
      "stickiness": {
@@ -6167,6 +6220,7 @@
       5,
       5,
       5,
+      5,
       5
      ],
      "all": [
@@ -6268,6 +6322,7 @@
       14,
       13,
       11,
+      9,
       9,
       9,
       9,
@@ -6404,6 +6459,7 @@
       10,
       10,
       9,
+      8,
       8
      ],
      "all": [
@@ -6512,6 +6568,7 @@
       20,
       20,
       19,
+      18,
       18
      ],
      "stickiness": {
@@ -6605,6 +6662,7 @@
       1,
       1,
       1,
+      0,
       0,
       0,
       0,
@@ -6740,6 +6798,7 @@
       3,
       3,
       3,
+      3,
       3
      ],
      "stickiness": {
@@ -6861,6 +6920,7 @@
       17,
       18,
       17,
+      16,
       16
      ],
      "all": [
@@ -6969,6 +7029,7 @@
       29,
       31,
       30,
+      28,
       28
      ],
      "stickiness": null,
@@ -7094,6 +7155,7 @@
       11,
       11,
       11,
+      11,
       11
      ],
      "all": [
@@ -7202,6 +7264,7 @@
       22,
       22,
       22,
+      21,
       21
      ],
      "stickiness": null,
@@ -7302,6 +7365,7 @@
       4,
       4,
       4,
+      3,
       3,
       3,
       3,
@@ -7427,6 +7491,7 @@
       5,
       5,
       5,
+      5,
       5
      ],
      "stickiness": {
@@ -7441,7 +7506,7 @@
  "watchlist": [
   {
    "id": "z-ai/glm-5.4",
-   "providers": 8,
+   "providers": 10,
    "precision": "unknown"
   },
   {
@@ -7476,7 +7541,7 @@
     {
      "newer": "deepseek/deepseek-v4.1-flash-1214",
      "older": "deepseek/deepseek-v4.1-flash-1017",
-     "streak": 4
+     "streak": 5
     }
    ]
   }
