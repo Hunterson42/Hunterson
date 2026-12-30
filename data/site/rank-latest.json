@@ -1,57 +1,57 @@
 {
  "schema_version": 1,
- "date": "2026-12-29",
+ "date": "2026-12-30",
  "models_with_endpoints": 426,
  "models_with_five_plus_providers": 47,
  "rows": [
   {
    "rank": 1,
    "model": "deepseek/deepseek-v4.1-flash-1214",
-   "providers": 49,
-   "endpoints": 71,
+   "providers": 48,
+   "endpoints": 72,
    "quantisation": {
     "fp8": 33,
-    "unknown": 29,
+    "unknown": 30,
     "fp4": 6,
     "mxfp4": 3
    },
    "output_usd_per_m": {
     "low": 0.06,
-    "median": 0.45,
+    "median": 0.435,
     "high": 3.65
    }
   },
   {
    "rank": 2,
    "model": "z-ai/glm-5.3-flash",
-   "providers": 37,
-   "endpoints": 49,
+   "providers": 36,
+   "endpoints": 48,
    "quantisation": {
     "unknown": 14,
     "fp4": 13,
-    "fp8": 12,
+    "fp8": 11,
     "nvfp4": 9,
     "bf16": 1
    },
    "output_usd_per_m": {
     "low": 0.125,
-    "median": 0.4,
+    "median": 0.4125,
     "high": 1.3
    }
   },
   {
    "rank": 3,
    "model": "deepseek/deepseek-v4.1-flash-1017",
-   "providers": 34,
-   "endpoints": 53,
+   "providers": 35,
+   "endpoints": 54,
    "quantisation": {
     "unknown": 25,
-    "fp8": 20,
+    "fp8": 21,
     "fp4": 6,
     "mxfp4": 2
    },
    "output_usd_per_m": {
-    "low": 0.23,
+    "low": 0.109,
     "median": 0.6,
     "high": 4.8
    }
@@ -59,18 +59,18 @@
   {
    "rank": 4,
    "model": "moonshotai/kimi-k3.1-pro",
-   "providers": 31,
-   "endpoints": 47,
+   "providers": 30,
+   "endpoints": 46,
    "quantisation": {
-    "mxfp4": 21,
+    "mxfp4": 20,
     "unknown": 14,
     "fp4": 8,
     "fp8": 3,
     "bf16": 1
    },
    "output_usd_per_m": {
-    "low": 4.01,
-    "median": 9.5,
+    "low": 5.0,
+    "median": 9.75,
     "high": 25.0
    }
   },
@@ -93,6 +93,23 @@
   },
   {
    "rank": 6,
+   "model": "z-ai/glm-5.4",
+   "providers": 23,
+   "endpoints": 28,
+   "quantisation": {
+    "unknown": 11,
+    "fp8": 7,
+    "nvfp4": 6,
+    "fp4": 4
+   },
+   "output_usd_per_m": {
+    "low": 2.0,
+    "median": 4.2,
+    "high": 6.5
+   }
+  },
+  {
+   "rank": 7,
    "model": "qwen/qwen3.8-27b",
    "providers": 22,
    "endpoints": 24,
@@ -111,35 +128,18 @@
    }
   },
   {
-   "rank": 7,
-   "model": "z-ai/glm-5.4",
-   "providers": 22,
-   "endpoints": 26,
-   "quantisation": {
-    "unknown": 11,
-    "fp8": 7,
-    "fp4": 4,
-    "nvfp4": 4
-   },
-   "output_usd_per_m": {
-    "low": 2.0,
-    "median": 4.0,
-    "high": 8.8
-   }
-  },
-  {
    "rank": 8,
    "model": "deepseek/deepseek-v4.1-flash",
-   "providers": 18,
-   "endpoints": 29,
+   "providers": 19,
+   "endpoints": 30,
    "quantisation": {
+    "fp8": 14,
     "unknown": 14,
-    "fp8": 13,
     "mxfp4": 2
    },
    "output_usd_per_m": {
     "low": 0.2,
-    "median": 0.78,
+    "median": 0.828,
     "high": 2.4
    }
   },
@@ -219,18 +219,18 @@
   {
    "rank": 13,
    "model": "qwen/qwen4-35b-a3b",
-   "providers": 16,
-   "endpoints": 18,
+   "providers": 15,
+   "endpoints": 17,
    "quantisation": {
     "fp8": 10,
     "fp4": 3,
-    "unknown": 2,
     "bf16": 2,
-    "int4": 1
+    "int4": 1,
+    "unknown": 1
    },
    "output_usd_per_m": {
     "low": 0.144,
-    "median": 0.355,
+    "median": 0.35,
     "high": 0.72
    }
   },
@@ -247,17 +247,17 @@
    "output_usd_per_m": {
     "low": 1.44,
     "median": 4.4,
-    "high": 7.6
+    "high": 7.26
    }
   },
   {
    "rank": 15,
    "model": "deepseek/deepseek-v4-flash-0731",
    "providers": 12,
-   "endpoints": 18,
+   "endpoints": 19,
    "quantisation": {
     "fp8": 10,
-    "fp4": 3,
+    "fp4": 4,
     "nvfp4": 2,
     "unknown": 2,
     "fp32": 1
@@ -314,7 +314,7 @@
     "fp16": 1
    },
    "output_usd_per_m": {
-    "low": 0.25,
+    "low": 0.5,
     "median": 1.0,
     "high": 1.5
    }
@@ -421,15 +421,15 @@
    "rank": 25,
    "model": "deepseek/deepseek-v4-pro",
    "providers": 7,
-   "endpoints": 10,
+   "endpoints": 11,
    "quantisation": {
     "fp8": 6,
     "unknown": 3,
-    "fp4": 1
+    "fp4": 2
    },
    "output_usd_per_m": {
     "low": 1.5069,
-    "median": 2.716,
+    "median": 2.6,
     "high": 3.9
    }
   },
