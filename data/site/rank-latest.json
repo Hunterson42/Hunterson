@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "date": "2026-12-30",
+ "date": "2026-12-31",
  "models_with_endpoints": 426,
  "models_with_five_plus_providers": 47,
  "rows": [
@@ -10,13 +10,13 @@
    "providers": 48,
    "endpoints": 72,
    "quantisation": {
-    "fp8": 33,
-    "unknown": 30,
+    "fp8": 32,
+    "unknown": 31,
     "fp4": 6,
     "mxfp4": 3
    },
    "output_usd_per_m": {
-    "low": 0.06,
+    "low": 0.08,
     "median": 0.435,
     "high": 3.65
    }
@@ -24,18 +24,18 @@
   {
    "rank": 2,
    "model": "z-ai/glm-5.3-flash",
-   "providers": 36,
-   "endpoints": 48,
+   "providers": 37,
+   "endpoints": 49,
    "quantisation": {
     "unknown": 14,
     "fp4": 13,
-    "fp8": 11,
+    "fp8": 12,
     "nvfp4": 9,
     "bf16": 1
    },
    "output_usd_per_m": {
     "low": 0.125,
-    "median": 0.4125,
+    "median": 0.4,
     "high": 1.3
    }
   },
@@ -51,7 +51,7 @@
     "mxfp4": 2
    },
    "output_usd_per_m": {
-    "low": 0.109,
+    "low": 0.106,
     "median": 0.6,
     "high": 4.8
    }
@@ -60,17 +60,17 @@
    "rank": 4,
    "model": "moonshotai/kimi-k3.1-pro",
    "providers": 30,
-   "endpoints": 46,
+   "endpoints": 47,
    "quantisation": {
     "mxfp4": 20,
-    "unknown": 14,
+    "unknown": 15,
     "fp4": 8,
     "fp8": 3,
     "bf16": 1
    },
    "output_usd_per_m": {
     "low": 5.0,
-    "median": 9.75,
+    "median": 9.5,
     "high": 25.0
    }
   },
@@ -78,44 +78,27 @@
    "rank": 5,
    "model": "z-ai/glm-5.3",
    "providers": 29,
-   "endpoints": 46,
+   "endpoints": 47,
    "quantisation": {
-    "fp4": 16,
+    "fp4": 17,
     "unknown": 16,
     "nvfp4": 7,
     "fp8": 7
    },
    "output_usd_per_m": {
     "low": 1.1,
-    "median": 3.4,
+    "median": 3.3,
     "high": 8.58
    }
   },
   {
    "rank": 6,
-   "model": "z-ai/glm-5.4",
-   "providers": 23,
-   "endpoints": 28,
-   "quantisation": {
-    "unknown": 11,
-    "fp8": 7,
-    "nvfp4": 6,
-    "fp4": 4
-   },
-   "output_usd_per_m": {
-    "low": 2.0,
-    "median": 4.2,
-    "high": 6.5
-   }
-  },
-  {
-   "rank": 7,
    "model": "qwen/qwen3.8-27b",
-   "providers": 22,
-   "endpoints": 24,
+   "providers": 23,
+   "endpoints": 25,
    "quantisation": {
     "fp8": 14,
-    "unknown": 5,
+    "unknown": 6,
     "fp4": 2,
     "nvfp4": 1,
     "bf16": 1,
@@ -123,8 +106,25 @@
    },
    "output_usd_per_m": {
     "low": 1.05,
-    "median": 1.9125,
+    "median": 1.802,
     "high": 3.2
+   }
+  },
+  {
+   "rank": 7,
+   "model": "z-ai/glm-5.4",
+   "providers": 22,
+   "endpoints": 27,
+   "quantisation": {
+    "unknown": 11,
+    "fp8": 7,
+    "nvfp4": 5,
+    "fp4": 4
+   },
+   "output_usd_per_m": {
+    "low": 0.9,
+    "median": 4.4,
+    "high": 6.5
    }
   },
   {
@@ -186,14 +186,14 @@
    "quantisation": {
     "unknown": 5,
     "fp4": 3,
-    "fp8": 3,
     "bf16": 3,
+    "fp8": 3,
     "int4": 1,
     "nvfp4": 1
    },
    "output_usd_per_m": {
     "low": 0.1206,
-    "median": 0.28,
+    "median": 0.25,
     "high": 0.6
    }
   },
@@ -212,7 +212,7 @@
    },
    "output_usd_per_m": {
     "low": 0.15,
-    "median": 0.6,
+    "median": 0.42,
     "high": 0.95
    }
   },
@@ -229,7 +229,7 @@
     "unknown": 1
    },
    "output_usd_per_m": {
-    "low": 0.144,
+    "low": 0.1,
     "median": 0.35,
     "high": 0.72
    }
@@ -321,22 +321,6 @@
   },
   {
    "rank": 19,
-   "model": "amazon/ergo-1.0",
-   "providers": 9,
-   "endpoints": 12,
-   "quantisation": {
-    "mxfp4": 7,
-    "unknown": 3,
-    "fp4": 2
-   },
-   "output_usd_per_m": {
-    "low": 2.1,
-    "median": 3.0,
-    "high": 5.05
-   }
-  },
-  {
-   "rank": 20,
    "model": "moonshotai/kimi-k2.6",
    "providers": 9,
    "endpoints": 11,
@@ -351,6 +335,23 @@
     "low": 2.4,
     "median": 3.5,
     "high": 5.25
+   }
+  },
+  {
+   "rank": 20,
+   "model": "nvidia/nemotron-3.5-super-vl",
+   "providers": 9,
+   "endpoints": 10,
+   "quantisation": {
+    "unknown": 4,
+    "nvfp4": 3,
+    "fp4": 2,
+    "bf16": 1
+   },
+   "output_usd_per_m": {
+    "low": 0.35,
+    "median": 0.5,
+    "high": 0.625
    }
   },
   {
@@ -372,19 +373,18 @@
   },
   {
    "rank": 22,
-   "model": "nvidia/nemotron-3.5-super-vl",
+   "model": "amazon/ergo-1.0",
    "providers": 8,
-   "endpoints": 9,
+   "endpoints": 11,
    "quantisation": {
-    "nvfp4": 3,
+    "mxfp4": 6,
     "unknown": 3,
-    "fp4": 2,
-    "bf16": 1
+    "fp4": 2
    },
    "output_usd_per_m": {
-    "low": 0.35,
-    "median": 0.5,
-    "high": 0.625
+    "low": 2.1,
+    "median": 3.0,
+    "high": 5.05
    }
   },
   {
@@ -419,22 +419,6 @@
   },
   {
    "rank": 25,
-   "model": "deepseek/deepseek-v4-pro",
-   "providers": 7,
-   "endpoints": 11,
-   "quantisation": {
-    "fp8": 6,
-    "unknown": 3,
-    "fp4": 2
-   },
-   "output_usd_per_m": {
-    "low": 1.5069,
-    "median": 2.6,
-    "high": 3.9
-   }
-  },
-  {
-   "rank": 26,
    "model": "meta-llama/llama-3.3-70b-instruct",
    "providers": 7,
    "endpoints": 7,
@@ -447,6 +431,21 @@
     "low": 0.32,
     "median": 0.71,
     "high": 2.253
+   }
+  },
+  {
+   "rank": 26,
+   "model": "deepseek/deepseek-v4-pro",
+   "providers": 6,
+   "endpoints": 9,
+   "quantisation": {
+    "fp8": 6,
+    "unknown": 3
+   },
+   "output_usd_per_m": {
+    "low": 1.7,
+    "median": 2.832,
+    "high": 3.9
    }
   },
   {
